@@ -4,7 +4,7 @@
 
 - Android App：`com.rezhale.toolbox`，版本 `4.0.0`，版本码 `5200`
 - Root 模块：`rezhale_toolbox`，版本 `4.0.0`，版本码 `520`
-- 模块安装包：`dist/rezhale-toolbox-v4.0.0/rezhale_toolbox_v4.0.0.zip`
+- 模块安装包：`dist/rezhale-toolbox-v4.0.0-final2/rezhale_toolbox_v4.0.0.zip`
 - APK 源码：`ToolboxApp/androidApp/`
 - Android WebView 页面：`ToolboxApp/androidApp/src/main/assets/ui/`
 - 可刷入模块源码：`module/`

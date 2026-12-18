@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<title>热炸了工具箱</title>
+<link rel="stylesheet" href="css/tokens.css?v=20261212a">
+<link rel="stylesheet" href="css/app.css?v=20261212a">
+</head>
+<body data-bg="gradient" data-material="liquid">
+<div id="boot" class="boot">
+  <div class="boot-title">热炸了工具箱</div>
+  <div class="boot-sub">正在读取设备状态…</div>
+</div>
+
+<img id="wallpaper" alt="" aria-hidden="true">
+<video id="wallpaper-video" muted loop playsinline aria-hidden="true"></video>
+<canvas id="refraction" aria-hidden="true"></canvas>
+
+<main id="main" hidden>
+  <header class="app-header">
+    <div>
+      <div class="app-sub" id="app-kicker">工作台</div>
+      <h1 class="app-title" id="app-heading">设备总览</h1>
+    </div>
+    <span class="app-tag" id="app-mode">读取中</span>
+  </header>
+  <div id="host"></div>
+</main>
+
+<nav class="nav" id="nav" aria-label="主导航" hidden></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/core/util.js?v=20261212a"></script>
+<script src="js/core/ui.js?v=20261212a"></script>
+<script src="js/core/api.js?v=20261212a"></script>
+<script src="js/core/state.js?v=20261212a"></script>
+<script src="js/core/glass.js?v=20261212a"></script>
+<script src="js/core/background.js?v=20261212a"></script>
+<script src="js/core/router.js?v=20261212a"></script>
+<script src="js/pages/overview.js?v=20261212a"></script>
+<script src="js/pages/charge.js?v=20261212a"></script>
+<script src="js/pages/scenes.js?v=20261212a"></script>
+<script src="js/pages/look.js?v=20261212a"></script>
+<script src="js/pages/tools.js?v=20261212a"></script>
+<script>
+(function () {
+  'use strict';
+  var XJ = window.XJ;
+  var ICONS = {
+    overview: '<path d="M4 11.2 12 4l8 7.2V20h-5v-5.5H9V20H4z"/>',
+    scenes: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
+    charge: '<rect x="2.5" y="7" width="16" height="10" rx="3"/><path d="M21 10.5v3"/><path d="M6 10.5v3M9.5 10.5v3M13 10.5v3"/>',
+    look: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.6a1.9 1.9 0 0 0 .9-3.6 1.9 1.9 0 0 1 .9-3.6H18a3.2 3.2 0 0 0 3-3.2A8.5 8.5 0 0 0 12 3.5Z"/><circle cx="7.6" cy="9.6" r="1"/><circle cx="12" cy="6.8" r="1"/><circle cx="16.4" cy="9.6" r="1"/>',
+    tools: '<path d="M4 20l6.5-6.5"/><path d="M14.3 4.2a4.8 4.8 0 0 0 5.5 5.5l-9.1 9.1a2.6 2.6 0 0 1-3.7-3.7z"/><circle cx="17.2" cy="6.8" r="1.2"/>'
+  };
+
+  function icon(id) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[id] || '') + '</svg>';
+  }
+
+  var state = XJ.state;
+  var api = XJ.api;
+  var ui = XJ.ui;
+
+  // 页面上下文：页面模块只能通过它读写状态
+  var ctx = {
+    state: state.data,
+    api: api,
+    ui: ui,
+    router: XJ.router,
+    draft: function (path) { return state.value(path); },
+    hasDraft: function (path) { return state.hasDraft(path); },
+    actions: {
+      setDraft: state.setDraft,
+      clearDraft: state.clearDraft,
+      commit: state.commit,
+      apply: state.apply
+    },
+    onCleanup: function (fn) {
+      if (typeof ctx._cleanups === 'undefined') ctx._cleanups = [];
+      ctx._cleanups.push(fn);
+    },
+    _cleanups: null
+  };
+
+  // 页面卸载时统一释放监听
+  var originalRender = XJ.router.init;
+  function buildNav() {
+    var nav = document.getElementById('nav');
+    var html = '';
+    XJ.router.MAIN.forEach(function (item) {
+      html += '<button type="button" data-page="' + item.id + '" aria-current="false">' + icon(item.id) + '<span>' + item.label + '</span></button>';
+    });
+    nav.innerHTML = html;
+    nav.addEventListener('click', function (event) {
+      var btn = event.target.closest('button[data-page]');
+      if (!btn) return;
+      XJ.router.go(btn.dataset.page);
+    });
+  }
+
+  function applyLook(look) {
+    if (!look) return;
+    var root = document.documentElement;
+    if (look.accent) root.style.setProperty('--accent', look.accent);
+    if (look.scale) root.style.setProperty('--ui-scale', String(look.scale));
+    var strength = { 0: 0.28, 1: 0.72, 2: 1.15 }[look.glass];
+    if (strength == null) strength = 0.72;
+    document.body.dataset.material = look.glass === 0 ? 'simple' : 'liquid';
+    XJ.glass.setStrength(strength);
+    XJ.background.apply(look.background && look.background !== 'default' ? 'image' : 'default',
+      look.background && look.background !== 'default' ? look.background : null);
+    XJ.glass.schedule();
+  }
+  XJ.applyLook = applyLook;
+
+  function showFatal(message) {
+    var boot = document.getElementById('boot');
+    boot.innerHTML = '';
+    boot.appendChild(ui.empty(message, '重新读取', function () { location.reload(); }));
+  }
+
+  function start() {
+    document.getElementById('main').hidden = false;
+    document.getElementById('nav').hidden = false;
+    document.getElementById('boot').remove();
+    buildNav();
+    XJ.router.init(document.getElementById('host'), ctx);
+    document.getElementById('app-mode').textContent =
+      state.data.mode === 'live' ? '设备在线' : '预览数据';
+    if (state.data.mode !== 'live') {
+      document.getElementById('app-mode').title = '当前没有原生桥，界面使用示例数据';
+    }
+    applyLook(XJ.state.data.config && XJ.state.data.config.look);
+  }
+
+  // 启动顺序：背景 → 折射 → 状态 → 配置 → 路由
+  XJ.background.apply('default');
+  XJ.glass.boot('image', document.getElementById('wallpaper'));
+
+  state.load().then(function () {
+    if (!XJ.state.data.config || !XJ.state.data.device) {
+      showFatal('无法读取设备状态：' + (XJ.state.data.error || '未知原因'));
+      return;
+    }
+    start();
+    // 前台每 3 秒刷新读数；后台暂停
+    var timer = 0;
+    function tick() {
+      if (document.hidden) return;
+      state.refresh();
+    }
+    timer = setInterval(tick, 3000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearInterval(timer);
+      } else {
+        state.refresh();
+        timer = setInterval(tick, 3000);
+        XJ.glass.schedule();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

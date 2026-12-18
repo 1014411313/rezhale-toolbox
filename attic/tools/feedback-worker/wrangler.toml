@@ -1,0 +1,13 @@
+name = "xj-feedback"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+MAX_BYTES = "8388608"
+
+# Worker Variables（在 Cloudflare 中显式配置）：
+#   GH_REPO   目标私有仓库，owner/repo 格式，例如 private-owner/feedback-box
+# Worker Secret（用 wrangler secret put 设置，不要写进本文件）：
+#   GH_TOKEN  fine-grained token：仅目标私有仓库 Contents 读写
+# GH_REPO 必须是专用私有仓库，不能使用公开源码仓库 1014411313/HyperOS_XJ。
+# Worker 会将 MAX_BYTES 封顶为 8388608 字节。

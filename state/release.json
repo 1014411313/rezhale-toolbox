@@ -1,7 +1,18 @@
 {
-  "project": "MiWKJR / HyperOS_XJ",
+  "project": "热炸了工具箱 / rezhale-toolbox",
   "note": "版本历史。fixed_in 落在哪个版本，就登记在该版本下；未发布的版本统一标「未发布」。",
   "history": [
+    {
+      "version": "4.0.0（模块520，App 5200，待发布）",
+      "date": "2026-12-19",
+      "changes": [
+        {
+          "id": "4.0.0-1",
+          "title": "迁移至热炸了工具箱品牌与独立包名；五款明暗主题覆盖全界面；电芯剖面正反面材质细节；APK 资源受限加载及 Root 回调桥接。",
+          "status": "源码待提交，Release待创建"
+        }
+      ]
+    },
     {
       "version": "3.1.94（404，已发布）",
       "date": "2026-11-24",

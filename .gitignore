@@ -47,3 +47,24 @@ __pycache__/
 
 # 历史发行快照（本地保留，不入库）
 dist/release-*/
+
+# 迁移归档中的构建产物和旧发行包，保留源码与文档副本
+attic/**/build/
+attic/**/.gradle/
+attic/**/.kotlin/
+attic/**/*.class
+attic/**/*.apk
+attic/**/*.idsig
+attic/**/*.zip
+attic/**/*.log
+attic/dist/release-*/
+attic/dist/release-*/**
+attic/docs/项目记忆.md
+attic/engine/tools/baa_crypt.c
+attic/dist/HyperOS_XJ_New/engine/tools/baa_crypt.c
+attic/dist/HyperOS_XJ_New/bin/baa_crypt
+
+# 独立的临时发布树与交付包仅保留在本地
+/build_module/
+/build_k5app/
+/dist/

@@ -3,8 +3,8 @@
     "source": {
       "directory": ".",
       "visibility": "public",
-      "origin": "https://gitee.com/xiaomirezhale/HyperOS_XJ.git",
-      "mirror": "https://github.com/1014411313/HyperOS_XJ.git"
+      "origin": "https://gitee.com/xiaomirezhale/rezhale-toolbox.git",
+      "mirror": "https://github.com/1014411313/rezhale-toolbox.git"
     },
     "feedback": {
       "directory": "../xj-feedback",

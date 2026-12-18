@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#eef6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e2531" media="(prefers-color-scheme: dark)">
+  <title>电芯</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./home.css">
+  <link rel="stylesheet" href="./panel.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="bar">
+      <div class="bar-top">
+        <div class="skin-anchor">
+          <button id="theme" aria-expanded="false" aria-controls="palette" aria-label="模型主题" title="模型主题" class="glass" disabled>模型主题</button>
+        </div>
+      </div>
+      <div id="palette" class="glass" role="group" aria-label="模型主题" hidden>
+        <div class="skin-options">
+          <button data-skin="mint" aria-label="冰川薄荷"><i></i></button>
+          <button data-skin="blue" aria-label="深海极光"><i></i></button>
+          <button data-skin="amber" aria-label="熔岩琥珀"><i></i></button>
+          <button data-skin="violet" aria-label="星云紫晶"><i></i></button>
+          <button data-skin="onyx" aria-label="黑曜幻影"><i></i></button>
+        </div>
+        <div id="skin-name">—</div>
+        <div id="skin-status" role="status"></div>
+        <div class="skin-actions"><button id="cancel-skin">取消</button><button id="default-skin">恢复默认</button><button id="save-skin">应用</button></div>
+      </div>
+    </header>
+    <main>
+      <section id="home" class="page" aria-label="电芯">
+        <div id="stage">
+          <div class="shadow"></div>
+          <canvas id="battery-canvas" aria-label="三维电芯，拖动旋转，双指或滚轮缩放"></canvas>
+          <div id="load" role="status">正在绘制电芯…</div>
+          <div id="fallback" hidden>
+            <strong>三维电芯暂时不可用</strong><p id="fallback-reason">请检查浏览器是否支持 WebGL 2。</p>
+            <p id="fallback-data"></p><button id="retry">重新加载</button>
+          </div>
+          <div id="points" inert>
+            <svg id="wires" aria-hidden="true"></svg>
+            <button class="pin glass" data-key="charge"><span>充电场景</span><b>—</b></button>
+            <button class="pin glass" data-key="thermal"><span>温控档位</span><b>—</b></button>
+            <button class="pin glass" data-key="power"><span>充电功率</span><b>—</b></button>
+            <button class="pin glass" data-key="guard"><span>温度保护</span><b>—</b></button>
+          </div>
+          <section id="panel" role="dialog" aria-modal="true" tabindex="-1" hidden></section>
+        </div>
+        <div id="tools" inert>
+          <button id="auto-rotate" class="tool glass" aria-label="自动旋转" title="自动旋转" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.4C3.9 8.3 2 10 2 12c0 2.6 4.5 5 10 5s10-2.4 10-5-4.5-5-10-5m2.7-2.8L12 7l2.7 2.8M12 14v6"/></svg>
+          </button>
+          <div class="view-switch glass" role="group" aria-label="电芯视图">
+            <button data-view="front" aria-pressed="true">正面</button>
+            <button data-view="back" aria-pressed="false">背面</button>
+            <button data-view="cutaway" aria-pressed="false">剖面</button>
+          </div>
+          <button id="reset-view" class="tool glass" aria-label="复位" title="复位">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 10a8.4 8.4 0 1 1 .7 6m-.7-11v5h5"/><circle cx="12" cy="12" r="2.1"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+    <div id="toast" role="status"></div>
+  </div>
+</body>
+</html>

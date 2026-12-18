@@ -1,11 +1,12 @@
 {
-  "version": "3.1.94",
-  "versionCode": 404,
-  "date": "2026-11-24",
+  "version": "4.0.0",
+  "versionCode": 520,
+  "apkVersionCode": 5200,
+  "date": "2026-12-19",
   "url": "",
-  "notes": "基于 3.1.70 重做解容与云控：修复温控滞回、低电门控、诊断边界、BAA 目标、PSS、云控归还；云控屏蔽扩展与 Joyose 独立屏蔽；新增充满定时断充、健康度修复、fg 硬解容、描述同步；App 电压三位、底栏图标、色轮调色板、毛玻璃调节、水波背景与卡片折叠",
-  "download": "https://github.com/1014411313/HyperOS_XJ/releases/download/v3.1.94/rezhale_toolbox_v3.1.94.zip",
-  "download_gitee": "https://gitee.com/xiaomirezhale/HyperOS_XJ/releases/download/v3.1.94/rezhale_toolbox_v3.1.94.zip",
-  "release": "https://github.com/1014411313/HyperOS_XJ/releases/tag/v3.1.94",
-  "release_gitee": "https://gitee.com/xiaomirezhale/HyperOS_XJ/releases/tag/v3.1.94"
+  "notes": "4.0.0：全新热炸了工具箱界面；五套明暗主题覆盖主页、场景、关于、电芯及弹窗；电芯剖面增加正反面材质细节；保留多机型 K5 温控、充电、电池与背屏能力。",
+  "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
+  "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
+  "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.0",
+  "release_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/tag/v4.0.0"
 }

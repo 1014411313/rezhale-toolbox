@@ -5,6 +5,392 @@
   "note": "唯一台账。收到反馈只记录不动代码；用户明确说「修复」后才按 fix_plan 逐条改。",
   "collecting": [
     {
+      "id": "bug-179",
+      "title": "DTBO的OS兼容门因mksh竖线解析为空而失效",
+      "reported": "2026-12-07",
+      "type": "safety",
+      "version_seen": "3.1.94/404",
+      "device": "现场Android mksh R59及源码",
+      "status": "手机纯常量解析已复现；主及独审核实App和最终flash均无空OS状态二次拒绝；未执行预检/下载/刷写，未修复",
+      "evidence": "engine/lib/dtbo.sh622和824用未转义%%|*及#*|拆分OS状态。手机无副作用常量incompatible|test-version与unknown|test-range均解析state为空，拒绝incompatible/要求unknown确认分支都跳过。flash:706-707只排两个值，不验证合法状态集合；预检635可保存空OS状态。BatteryPage:201仅看requires_os_ack/rc/token，236直接提交flash；flash698不校OS枚举，701重新resolve只检查镜像身份，不能阻止空状态。机型/槽位/大小/SHA/显式确认等其余门仍存在，不能称任意刷写。",
+      "fix_plan": "转义分隔符或IFS read可靠拆分，同时对OS状态合法集合failclosed；用Android mksh验证三态及空/非法值拒绝，修复前不要执行DTBO刷写。",
+      "affected": [
+        "engine/lib/dtbo.sh"
+      ]
+    },
+    {
+      "id": "bug-160",
+      "title": "原厂温控备份缺失与不完整备份成功标记",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404 清洁安装测试包",
+      "device": "haotian及多机型源码",
+      "status": "只读审查，现场无备份已证；未触发真实恢复",
+      "evidence": "现场core/backup不存在，启动日志跳过受污染配置备份后普通默认恢复成功且.default_sig为空目录MD5。thermal_core:429普通路径清目录返回0，1321严格restore因缺备份返回1，故后续升级/卸载将被恢复门阻断；不等于系统热保护失效。另412-416未检查备份复制成功就写.done，common:166只校验.done和任意条目，部分备份可假有效并在恢复时丢配置。BACKUP_DIR与MIRROR均同一路径，外置副本能力未保留。",
+      "fix_plan": "区分已验证的原厂恢复与待确认系统回退；备份须完整复制和清单校验后标有效，缺备份不得把清目录当已恢复。尊重清洁安装数据删除要求，不能伪造原厂备份。",
+      "affected": [
+        "k5/scripts/thermal_core.sh",
+        "k5/lib/common.sh"
+      ]
+    },
+    {
+      "id": "bug-161",
+      "title": "core服务锁仅PID判断使异常重启后误判存活",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404",
+      "device": "多机型条件路径",
+      "status": "真实函数前缀隔离复现，未修",
+      "evidence": "k5/service.sh:29-47持久.service_lock仅存PID，kill -0活即exit0。异常断电/SIGKILL后PID被无关进程复用则整底层不启动。[构建环境临时路径] PID复现service_rc0/startup_reached=no。现场8965/9520正常不代表已触发。",
+      "fix_plan": "锁绑定boot ID和PID/starttime/脚本身份，排他回收已确认陈旧锁。",
+      "affected": [
+        "k5/service.sh"
+      ]
+    },
+    {
+      "id": "bug-162",
+      "title": "独立恢复副本漏识别原安装路径残留进程",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404",
+      "device": "卸载失败后恢复条件路径",
+      "status": "私有proc夹具复现，未执行恢复",
+      "evidence": "uninstall.sh:81复制core到Download，恢复入口调用副本stop；stop:3/23仅识别自身目录路径。旧停止失败后用副本会漏掉原模块进程，副本锁亦独立，可并发恢复节点。私有proc原路径进程对副本is_k5_pid返回1已复现，证据[构建环境临时路径]。",
+      "fix_plan": "恢复包记录并核验原来源，先确认原进程全部停止，再使用备份资料恢复。",
+      "affected": [
+        "dist/HyperOS_XJ_New/uninstall.sh",
+        "k5/stop.sh"
+      ]
+    },
+    {
+      "id": "bug-163",
+      "title": "云控关闭时旧隔离文件覆盖新配置或放错目录",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "隔离文件同名冲突",
+      "status": "真实恢复函数隔离复现，未修",
+      "evidence": "battery_cloud:103来源路径存在便fallback108无条件mv到第一云目录。私有夹具persist已有新版且vendor同名，恢复原persist旧文件后vendor被改old而persist仍new；[构建环境临时路径]。",
+      "fix_plan": "复用bt_restore_cloud的精确来源、白名单和冲突拒绝逻辑，冲突保留文件不覆盖。",
+      "affected": [
+        "k5/scripts/battery/battery_cloud.sh"
+      ]
+    },
+    {
+      "id": "bug-164",
+      "title": "充电及循环计数守护身份错误导致重复实例",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "开启对应功能后条件路径",
+      "status": "源码调用链确认，现场未启用这两项",
+      "evidence": "battery_charge:437枚举battery_charge.sh却443匹配charge_guard.sh，watchdog:31将超过86400秒活实例判死并49-51直接重拉，旧实例未停止。battery_cycle:14只认cycle_guard而实际battery_cycle.sh，5秒fallback再次_spawn，stop只杀最后PID。现场cycle_fake空、功率关闭，无charge_guard/watchdog/cycle进程，不能作为CP故障根因；FV已独立bug159。",
+      "fix_plan": "准确校验脚本/启动身份，停止确认后重拉；运行时长不能单独当死亡判据。",
+      "affected": [
+        "k5/scripts/battery/battery_charge.sh",
+        "k5/scripts/battery/battery_watchdog.sh",
+        "k5/scripts/battery/battery_cycle.sh"
+      ]
+    },
+    {
+      "id": "bug-165",
+      "title": "cycle/cloud/PSS部分失败被吞或丢失恢复标记",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，继承路径未适配同步接口",
+      "device": "配置锁/节点/pm失败条件",
+      "status": "源码已核，未故障注入",
+      "evidence": "battery_unlock:174/223 cycle set/clear未检查cfg_set、节点写入及回读成功；cloud:148/164配置失败仍恢复/挂载并末尾成功；battery lib:1624 pm enable失败仍删pss_disabled_by_module。当前pss_initial=disabled且无owner合法保留，不认作现场恢复遗漏。",
+      "fix_plan": "失败向CLI/App传播非零，成功回读后才发布状态或删恢复标记。",
+      "affected": [
+        "k5/scripts/battery/battery_unlock.sh",
+        "k5/scripts/battery/battery_cloud.sh",
+        "k5/lib/battery.sh"
+      ]
+    },
+    {
+      "id": "bug-166",
+      "title": "关闭解容后云控开关会重新挂载解容载荷",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "unlock=0后切换cloud",
+      "status": "App可达源码路径确认，未操作设备开关",
+      "evidence": "battery_cloud on/off均无条件baa_refresh_src+mount，无unlock判定；App两个开关独立。先unlock off再cloud on/off会unlock0但BAA又挂载。",
+      "fix_plan": "沿watcher已有逻辑，仅unlock1才重挂BAA，关闭解容时只处理云配置。",
+      "affected": [
+        "k5/scripts/battery/battery_cloud.sh"
+      ]
+    },
+    {
+      "id": "bug-167",
+      "title": "移植缺少早期开机BAA与云配置处理入口",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，移植差异",
+      "device": "开机早期条件",
+      "status": "原版对照确认入口遗漏，实际缓存影响未证",
+      "evidence": "原版post-fs调用bt_post_fs_data，当前post-fs仅目录/默认配置，父service等boot_completed才启动。现场batteryantiaging PID2075先于core，BAA20:05:09才挂载；bt_service_start初挂分支没有restart。PID1现已挂载，不能据此断言已生效或缓存未刷新。",
+      "fix_plan": "核原版早期时序并适配core路径/disable判断，协调init资源复制与早期bind顺序，不接回自动DTBO。",
+      "affected": [
+        "dist/HyperOS_XJ_New/post-fs-data.sh",
+        "k5/init.sh",
+        "k5/lib/battery.sh"
+      ]
+    },
+    {
+      "id": "bug-168",
+      "title": "旁路回差失效且写入失败仍更新活动状态",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "温度旁路/节点失败条件",
+      "status": "回差真实函数隔离复现，节点失败静态确认",
+      "evidence": "thermal_core:964已有temp触发仅处理<=off，on45/off42且当前44返回0而非保持，真实函数私有目录复现见[构建环境临时路径]。set_charge_current普通模式吞写失败，1104先置active，1118退出先删标记再恢复原电流；不能保证设置成功。现场未启用旁路，不执行真机切换。",
+      "fix_plan": "回差区保持原触发，应用/恢复返回有效成功后更新active，失败保留重试信息。",
+      "affected": [
+        "k5/scripts/thermal_core.sh"
+      ]
+    },
+    {
+      "id": "bug-169",
+      "title": "备用电流节点机型关闭功率时被误判恢复失败",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，适配新增回归",
+      "device": "支持备用节点但无xm wired节点的机型",
+      "status": "源码条件确认，本机不符合触发条件",
+      "evidence": "thermal_core:268支持battery/constant_charge_current_max并存rt_charge_orig；charge_power:153只按xm wired_curr/curr2存在性判恢复，二者不存在则failed1，即便power_onfalse且未接管；tick1126失败导致1196跳过状态刷新。",
+      "fix_plan": "按快照实际节点和接管记录恢复，未接管缺失xm节点不强制报错。",
+      "affected": [
+        "k5/scripts/charge_power.sh",
+        "k5/scripts/thermal_core.sh"
+      ]
+    },
+    {
+      "id": "bug-170",
+      "title": "新底层功率启用与进程旁路状态未完整传给App",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，迁移漏接",
+      "device": "haotian现场配置及多机型",
+      "status": "现场前提与源码映射确认，未点击控件",
+      "evidence": "xjctl:220只读power_mode忽略power_on，现场false+inf仍App fullSpeed；Home以inf+unlock显示APL满足条件，但实际APL未启动。status缺daemon_pid/bypass_active，App默认空/false，core进程9520真实运行仍映射已停止；实际旁路也不能显示生效。新core快照不在App旧快照路径。",
+      "fix_plan": "传递独立power_on和经过身份校验的core运行状态/旁路实际状态，UI区分保存档位和启用状态。",
+      "affected": [
+        "engine/xjctl.sh",
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt",
+        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/pages/HomePage.kt"
+      ]
+    },
+    {
+      "id": "bug-171",
+      "title": "背屏背景持久化、配置兜底及失败开关状态不完整",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404",
+      "device": "背屏支持机型及haotian不支持分支",
+      "status": "源码调用链确认，本机无背屏宿主未验证实屏",
+      "evidence": "Prefs:21/32未存bgColor/bgImagePath，Receiver写背景后Service读Prefs再sync会清bg。Prefs.readConfig只在主文件不存在时用tmp，主存在不可读时直接关闭。LookPage不支持设备开关先乐观置true/rearTouched，底层拒绝后不回滚，阻止后续同步。",
+      "fix_plan": "背景字段完整往返持久化，读取失败尝试下一候选，设备能力门与失败回滚对齐。",
+      "affected": [
+        "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/Prefs.java",
+        "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/RearService.java",
+        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/pages/LookPage.kt"
+      ]
+    },
+    {
+      "id": "bug-172",
+      "title": "诊断原始进程参数和旧目录复制绕过脱敏限量",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404",
+      "device": "诊断打包条件路径",
+      "status": "静态确认，未执行打包上传或读取真实凭据",
+      "evidence": "diag:473采全机ARGS原文，进程参数若含token/带鉴权URL可随包导出。265日志/306配置直接cp不计8MiB/512预算，日志未拒链接；新增预算仅core/state。App上传8MiB上限不能约束本地采集。不同于用户维持的内置上传授权，不扩报已接受风险。",
+      "fix_plan": "参数只采必要白名单或仅进程名，旧日志配置纳入统一预算/尾部限量且拒绝跟随链接。",
+      "affected": [
+        "engine/lib/diag.sh"
+      ]
+    },
+    {
+      "id": "bug-173",
+      "title": "DTBO下载App30秒与底层60/600秒期限冲突",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，既有问题仍存在",
+      "device": "慢下载条件",
+      "status": "静态复核，未联网下载或刷写",
+      "evidence": "RuntimeBridge:263除diag均30s；dtbo索引允许60s、镜像849允许600s，App提前超时destroy su不保证curl树终止。旧bug156记录已提此风险。",
+      "fix_plan": "按操作对齐期限和取消语义，确认子任务退出再重试。",
+      "affected": [
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt",
+        "engine/lib/dtbo.sh"
+      ]
+    },
+    {
+      "id": "bug-174",
+      "title": "背屏守护未响应remove标记",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404",
+      "device": "管理器标记卸载尚未执行uninstall的条件",
+      "status": "源码确认，本机未真实卸载",
+      "evidence": "engine/boot及xjdaemon:44仅uninstalling/disable/目录判断，不检查remove；core有remove门，故只建remove时背屏继续rear_tick。",
+      "fix_plan": "背屏启动与循环补齐remove判断，退出仍恢复自身叠加。",
+      "affected": [
+        "engine/boot.sh",
+        "engine/xjdaemon.sh"
+      ]
+    },
+    {
+      "id": "bug-175",
+      "title": "温控循环关闭功率时仍高频fork且快速路径误失效",
+      "reported": "2026-12-07",
+      "type": "performance",
+      "version_seen": "3.1.94/404",
+      "device": "haotian放电短时观测",
+      "status": "现场CPU和源码热点已核，未做函数级profile或整机耗电归因",
+      "evidence": "20.29s窗口HZ100，core9520自身36ticks、已回收子进程821ticks，合计单核42.24%（自身1.77+子40.46）；rear1.13%、service0.59%。默认3秒tick每次dumpsys、charge_power进程先加载battery多组grep/tail/cut再判断power_onfalse，conf反复awk、场景hash/map重复。uniform_mode:148即便time_start==time_end仍要求time_level同default，现场level1/unlimited使缓存空、前台采样不跳。不是wait阻塞时间，也不是整机电量比例。",
+      "fix_plan": "先修无效定时阻断快速路径，按功能启用状态减少关闭分支加载和重复读取；以相同前台/屏幕条件复测CPU，不改算法阈值。",
+      "affected": [
+        "k5/scripts/thermal_core.sh",
+        "k5/scripts/charge_power.sh",
+        "k5/lib/battery.sh"
+      ]
+    },
+    {
+      "id": "bug-176",
+      "title": "无nsenter时BAA局部挂载仍可报告成功",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "root独立挂载命名空间且无nsenter的设备",
+      "status": "条件源码缺陷，本机PID1挂载已证不触发",
+      "evidence": "battery_baa:5找不到nsenter只设警告继续mount和本地hash校验，当前ns与PID1不同则服务可能看不到但返回0。",
+      "fix_plan": "无nsenter时验证与PID1命名空间相同，无法确认不报全局生效。",
+      "affected": [
+        "k5/scripts/battery/battery_baa.sh"
+      ]
+    },
+    {
+      "id": "bug-177",
+      "title": "卸载报告首次发布依赖共享存储硬链接",
+      "reported": "2026-12-07",
+      "type": "compatibility",
+      "version_seen": "3.1.94/404",
+      "device": "Android共享存储FUSE",
+      "status": "兼容待验证项，未测试硬链接或卸载",
+      "evidence": "uninstall:344必须ln临时报告到/sdcard/Download；若FS拒绝硬链接则报告失败，可能已清模块但保留停机标记。现场self/PID1 storage/emulated为fuse，尚未实际验证该挂载link能力，不声称已发生。",
+      "fix_plan": "采用共享存储支持且不覆盖已有文件的发布方式，并以隔离失败模型验证；需设备操作另按授权执行。",
+      "affected": [
+        "dist/HyperOS_XJ_New/uninstall.sh"
+      ]
+    },
+    {
+      "id": "bug-178",
+      "title": "APL非工作分支持续追加日志绕过轮转",
+      "reported": "2026-12-07",
+      "type": "performance",
+      "version_seen": "3.1.94/404，原版继承",
+      "device": "APL运行且离线或CV场景",
+      "status": "源码确认，现场APL未运行",
+      "evidence": "battery_apl:158等非工作分支写apl.csv后continue，跳过280轮转；离线每15秒可追加约5760条每天，无上限。",
+      "fix_plan": "所有追加分支共用轮转门或不记录重复离线样本，保留诊断需要。",
+      "affected": [
+        "k5/scripts/battery/battery_apl.sh"
+      ]
+    },
+    {
+      "id": "bug-158",
+      "title": "清洁安装后原装充电反复暂停，快充驱动报告电荷泵异常",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94（404）清洁安装测试包，现场common/charge_power SHA已核",
+      "device": "haotian，用户确认原装充电器与线材",
+      "status": "首次波动已确认CP快充失败后退9V，用户原装线充且未操作；授权重新插电只读140点未复现（17.776—19.048V、电池19.074—33.568W），原始触发原因仍未确定，未改控制参数",
+      "evidence": "用户反馈原装充电期间出现周期性充电暂停，驱动报告快充异常并降压；后续授权重插只读采样未复现。该观察不证明模块导致，也不证明电荷泵硬件损坏。设备节点细节和原始采样仍属私有诊断资料。",
+      "fix_plan": "先捕获重新插电前后充电节点与内核日志，定位首次电荷泵失败前的条件；不强制开启CP、不写未知节点、不依据15秒周期猜测修改算法。若需模块对照先确认明确可恢复的方案。",
+      "affected": [
+        "k5/scripts/thermal_core.sh",
+        "k5/scripts/charge_power.sh",
+        "k5/scripts/battery/battery_fv.sh"
+      ]
+    },
+    {
+      "id": "bug-159",
+      "title": "浮充守护身份识别遗漏自身脚本名导致重复启动",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94（404）清洁安装测试包",
+      "device": "haotian",
+      "status": "源码与真机双实例证据已确认，未实施修复，与充电波动因果未证",
+      "evidence": "20:05:10和20:05:16各启动一组FV：10996 inotifyd+10997 battery_fv.sh _spawn；11868 inotifyd+11869 battery_fv.sh start，均PPID1；pidfile11869。20:34主读取两PID真实cmdline确认。_guard_alive仅匹配fv_guard/fv_handler/inotifyd，不匹配battery_fv.sh，而pidfile写后台while子进程PID；setsid启动5秒检查后误判失败再_spawn。原参考归档同逻辑，非本轮core路径改名新增。稳定采样期间smart_fv0且仍双实例，不直接认定其致快充波动。",
+      "fix_plan": "按用户后续授权最小修复准确身份识别与单实例启动，覆盖启动后检查及重复start；不能只杀现场进程掩盖根因。",
+      "affected": [
+        "k5/scripts/battery/battery_fv.sh"
+      ]
+    },
+    {
+      "id": "bug-157",
+      "title": "底层替换安装中的旧恢复及新配置校验兼容失败",
+      "reported": "2026-12-07",
+      "type": "bug",
+      "version_seen": "3.1.94（404）底层替换测试包",
+      "device": "haotian，SukiSU 安装现场",
+      "status": "第二次17:07安装已通过旧恢复7项并卸载BAA，失败转至新init：默认配置的字符串校验正则不兼容手机两种awk。已修一行，手机系统/BusyBox隔离完整init均成功且源码SHA一致；按用户要求完成清洁安装33/33、桥接27/27及strong独审Required=0，清洁安装测试ZIP已发送（SHA e3a7d157734cd68896b62db61f63568daa8ed1c9e0652d5f50e2d36b7d797fdd）；用户已确认安装成功，20:29现场core服务与配置已就绪，安装阻断已解除，后续充电波动另列bug-158。",
+      "evidence": "用户安装失败截图；只读设备结果显示15:51旧恢复结果中BAA挂载与PSS|1，其余六项为0。battery.log记录BAA target record device invalid; unmount skipped。baa_target为合法haotian|/odm/etc/charger/BAA_config_haotian.json|active，设备白名单含haotian，PID1仍有旧模块payload绑定挂载。无副作用Shell表达式复现：未转义竖线的最长后缀删除得到空字符串，转义竖线后正确得到haotian。新树仅存在battery.conf，尚未初始化settings.json。另见首次15:50循环计数节点写失败，15:51该项返回0，不能保证后续设备恢复全部成功。",
+      "fix_plan": "按用户新授权改为清洁安装：停止并恢复旧接管后，删除精确本模块ID和数据白名单，不迁移配置；不删除App私有数据、其它模块或公共下载文件。修正新字符串校验正则为显式字符比较，验证Android系统/BusyBox初始化、清洁删除边界和失败保护，再交付新测试ZIP。",
+      "root_cause": "首轮旧版恢复库未转义竖线模式在Android mksh R59把合法BAA设备字段解析为空；修复后17:07七项旧恢复全部成功。第二轮新common.sh的valid_string正则把反斜杠与斜杠放入字符类，在手机system awk报nonterminated character class、BusyBox awk报bad regex，两者连合法默认配置都拒绝，init在资源部署前退出。",
+      "resolution": "新安装器在确认旧模块身份和停止旧守护后，对旧battery.sh六个精确行的九处表达式进行转义。先备份、语法校验、逆变换全文件比较和落盘比较，未知错误形态/任一步失败阻断；仍执行旧模块自身恢复入口及七项结果门。新运行目录core、启动/停止/桥接/诊断/打包同步适配，保留旧k5升级来源。第二轮按用户要求取消配置迁移和永久备份，旧恢复成功、路径/挂载安全预检后删除精确模块及数据白名单，生成默认设置。common字符串转义校验一行修复后，手机两工具链隔离完整init均成功，临时目录已清理；没有执行真实模块删除、App安装或写硬件节点。",
+      "affected": [
+        "dist/HyperOS_XJ_New/customize.sh",
+        "dist/HyperOS_XJ_New/service.sh",
+        "dist/HyperOS_XJ_New/uninstall.sh",
+        "scripts/k5_lifecycle_regression.py",
+        "scripts/package_module.sh",
+        "scripts/package_module.ps1",
+        "k5/",
+        "engine/xjctl.sh",
+        "engine/lib/diag.sh"
+      ]
+    },
+    {
+      "id": "bug-156",
+      "title": "电池页按钮全部失效",
+      "reported": "2026-12-06",
+      "type": "bug",
+      "version_seen": "反馈点击时App/模块版本未核实；2026-12-06后续只读取证时手机App/模块均为3.1.94（404），不代表点击当时版本",
+      "device": "本次反馈设备未另行核实",
+      "status": "用户已明确批准改运行代码；既有snapshot→ready最小补丁已冻结，仅修复已证实的独立状态回退缺陷，不能据此认定已解释可见按钮触发后的业务失败。主只读核对App及Thermal/Home/Battery/Look/About五页面、Root桥和xjctl/daemon入口，未见全页统一禁用或电池专属透明拦截；纯外观本地设置不走Root，不能统一归因Root。后续有限只读取证确认设备当时App/模块均为3.1.94（404），但反馈点击时版本未证明；Shizuku及su工具uid=0不证明App获Root授权。限定历史日志见missing flock descriptor、tick lock acquisition failed及无逐行时间的Unknown option w；无按钮请求关联，不能据此定因。既有standard档净补丁只读复核Required=0；contract69PASS/bridge30PASS、debug37秒及APK hash均沿用既有证据，未新跑；doctor仍rc1。新增回退与保存交错组合未动态专项验证。现场根因及真机效果仍未确认，保持collecting。2026-12-07用户确认已安装测试ZIP并重启，明确授权修改真机模块；开始充电期间授权了本次只读取证，未授权写Sysfs充电参数、DTBO或刷分区。手机APK SHA与测试包一致（3.1.94/404）；只读采样约01:24:05—01:25:18，status持续Charging、USB online持续1；电池current_now有正/零/负的短暂变化，USB current_now短暂0，但模块既有diag_charge日志显示USB/PPS online=1、charging=1，内核记录chg_en=[1][online]、input_suspend=0、ibus约2.76—2.98A。battery.log记录低电监测在SOC20进入，充电后退出；源码bgu_low_tick在IS_CHARGING=1时只清监测标志并return，低电压关机检查仅在未充电且低于配置阈值路径调用。APL目标从初始3000后按SOC段为2250，随后逐步2450/2650/2850/3000mA；未见目标归零、USB online断开或模块记录的充电断开。本次未修改模块或硬件节点；目前证据更符合短时PPS/电流采样变化，不足以证实用户所述的物理断电或确定根因，需用户说明是充电状态图标消失、电流读数短暂归零还是手机关机重启。高频采样命令因设备端执行超过超时而终止，后续复用模块每约5—10秒生成的diag_charge/diag_samples记录；不称完整60点采样。",
+      "evidence": "反馈电池页按钮失效。只读设备检查发现安装包与本地构建快照不一致，历史锁日志及应用状态不足以关联具体点击和 Root 命令；没有足够证据定位现场根因。原始设备日志与包体留在私有采集位置。",
+      "fix_plan": "保留既有dirty和安全保护；已实施的最小补丁仅覆盖已证实的snapshot→ready独立状态回退缺陷，隔离回归、standard档有效只读复核和debug构建证据按原阶段记录，不外推为按钮业务链路修复。后续仅依据与具体点击及命令结果可关联的获授权证据定位未解故障；不据历史锁日志删除保护或盲重试已执行命令，不实施此前暂缓的功耗优化。用户于2026-12-07另行明确授权本次对真机模块文件进行必要修改；实际修改仍以定位证据为前提。该授权不自动扩展为写充电Sysfs硬件节点、刷写DTBO/分区或改阈值。按钮点击如需复现须按请求范围谨慎确认，避免盲目重复执行写业务命令；不安装其他包或发布。",
+      "resolution": "已完成受限配置回退的源码修复，并通过隔离配置/桥接回归；该结果不证明现场点击问题已复现或真机修复。诊断原文、设备路径与安装包哈希不纳入公开记录。",
+      "affected": []
+    },
+    {
+      "id": "bug-152",
+      "title": "Xiaomi 15 Pro 慢充缺少同拍档位决策证据",
+      "reported": "2026-11-27",
+      "type": "bug",
+      "version_seen": "3.1.94（404）诊断包及当前工作区",
+      "device": "Xiaomi 15 Pro；多场景隔离验证",
+      "status": "2026-12-04 12阶段入口记录（据主会话正式核实的01报告）：HEAD=d9b3d6015944d3b263c3527ec65c8218b300fd9a，master ahead1/behind0，62 tracked changed+37 untracked，正式3.1.94/404；19对engine/dist一致、doctor rc0仅属入口基线检查，不升级为功能验收。R05精确补正：charge已有_safe_new_file的dirfd、O_DIRECTORY/O_NOFOLLOW/O_EXCL、regular/nlink校验及mkdtemp；旧selftest仍链接/读取真实/system/bin/flock，没有charge通过结论。既有audit失败、power hard-cap RED及rollback未验证状态保留；尚无最终freeze、双人独立验收、构建或中文ZIP。bug-152继续collecting，模拟通过不证明实机低SOC慢充解决；温控/cap/有效DT-FCC单位和未知fail-closed保护不放松。本阶段只维护最新日期记忆及本条status/resolution，未真机操作、采样、安装、刷写、提交、推送或发布；只按主会话后续已核实阶段结果及对应许可继续记录。 正式采样阶段（2026-12-04）：设备目录[设备本地私有路径] status仍Charging、未见Full。USB current_now常为0且UCSI单位未校准，不判定实际输入功率或慢充根因；daemon lost同期日志不证明因果。保持collecting，实机慢充原因和最终修复效果仍待审查。 2026-12-04完整采样已结账：设备本地目录[设备本地私有路径] status仍全为Charging、未见Full。55次daemon lost与55次pidfile警告为同期观测，不证明慢充因果。03 charge隔离门未通过，19个业务用例未启动；02/04/05 owner结账均已收齐，但相关门禁未通过或未验收；最终冻结/独立验收仍未确认，bug继续collecting。 结账状态更正（2026-12-04）：02/03/04/05均已向主会话结账，但audit完整测试rc1、charge安全门rc1、hard-cap候选source/dist不一致且P1未闭环、charge静态未签核；最终同快照双人验收、构建/打包均未完成。故保持collecting，不认定修复/慢充因果已解决。2026-12-05补记：APL/ramp独立席实际36+6通过；audit改动SHA-256=d7bcfec9f376cb329098c76079bdf4a79eab6cbd4f902a78f27514c91fc2687d前后不变；独立临时harness报告timeout后shell及两个sleep子进程均absent，stdout/stderr/timeout rc/trace均落盘，有限超时回收行为获动态支持；harness rc1因verify_trace检出PRoot启动时宿主/sys O_PATH及/dev/null探测，证据[构建环境临时路径]。完整audit仍未通过，业务用例未跑、门禁未放宽，PRoot无namespace权限；charge因statfs host probe门禁导致19用例未启动。hard-cap rollback单项RED：source 8ec5fb3…中第二节点失败后第一节点回滚至12A；测试仅改测试（SHA-256=022635…），生产修复待做。随后据子代理报告，power failure-window单项GREEN：测试SHA-256=9ab7c1e8848f29593e0e746afab962327e9ad56307c97c4e9807b514f3252ebe，engine/dist共同SHA-256=4d19d2e545906efe42a4f90ce2ab98740913f4e0b943c4abbc94dac35d888b9a；仅回滚thermal/control，不回滚电流节点及pending。更正：当前无完整power suite；此前执行席因test SHA mismatch未启动，测试owner新增thermal+cap failure用例，生产owner待RED后修复。独立审查发现thermal-active与hard-cap同时成立、第二个电流节点失败时，选择性回滚可能恢复旧thermal gates快照（wired_thermal_remove可由0回到1），可能削弱本拍DT热保护。2026-12-05真实RED阶段（据测试owner报告，隔离回归而非设备实测）：两项测试均rc1，测试SHA-256=0524e86430c81a5bbc4638a9e2af2e379746237ca9a274a1f81a3f02f073d92f；第一项test_thermal_hard_cap_second_node_failure_keeps_safe_gate_and_cap（第887行）中curr3A/curr2仍12A、thermal_active=1、target=3000、pending/no power_applied、sig/clock/urgent未消费，但TH被恢复为1并额外写th=1 ctrl=0，下一tick到最后failed_th断言才RED；第二项test_thermal_hard_cap_gate_write_failure_does_not_undo_gate（第941行）在TH写失败时也观察到额外旧gate回写。production仍SHA-256=4d19d2e545906efe42a4f90ce2ab98740913f4e0b943c4abbc94dac35d888b9a，未修。唯一生产owner已获授权实施最小thermal_active guard并运行两项及完整power suite；尚无GREEN或全量结果。后续阶段（据owner报告）：production engine/dist共同SHA-256=bd113d63d8ebe161f2af53943c24fdb1c9a2a27d8c07150310209fa8963af237；guard保留TH=0、已成功降下的current及pending，非thermal hard-cap仍按原gate rollback且不回滚current，普通事务保留旧回滚。thermal两项GREEN（test SHA-256=0524e86430c81a5bbc4638a9e2af2e379746237ca9a274a1f81a3f02f073d92f）。作者初轮完整power 48项47通过、1项失败：test_hard_cap_failure_rolls_back_and_retries_without_consuming_urgent旧断言要求回12A、实际保留6A；测试owner调整断言后报告完整power 48/48、rc0，测试SHA前缀f89693a8...。但strong独立静态review随后确认新增Critical：production SHA bd113d63d8ebe161f2af53943c24fdb1c9a2a27d8c07150310209fa8963af237约822-829行，hard-cap回读`_now_uv`空/非法仍无条件回滚TH/CTRL/current，绕过write_failed分支；thermal_active时可能将TH0恢复成旧1。测试owner后续报告post-write readback-invalid定向测试SHA-256=8a8010a20ae5c7cba6bc2a168c33bd1f9a505de0c932df28dd09497c8c354515：第3次WIRED_CURR读为FINAL_READBACK_INVALID，trace随后观察到TH/CTRL/current全量rollback，证明路径已触发；但单项rc1先失败于fixture快照（curr2 expected 11A、pre-call实际12A），目标行为断言未RED，不记为有效RED或通过。fixture修正后该次仍rc1于clock expected1000/actual1001，rollback/gate/current断言通过，故clock失败不算目标RED。后续发现旧测试把rollback TH=1/current=12A作为期望，属于错误安全预期，也不能作为生产RED。test owner获授权重写为safe contract：FINAL_READBACK_INVALID后TH=0、CTRL=0、current/curr2保留3M、无rollback写、pending保持、无power_applied且不消费signature/urgent；clock期望1001，目标单项只跑一次求RED。随后有效目标RED（测试owner报告）：test_thermal_hard_cap_invalid_final_current_readback_keeps_safe_nodes，测试SHA-256=c2e27310a41a90608e911e6cd7665a41ecfd2cc34fac39af9113f5b7ab111d14，单项rc1；第3次current read命中final invalid，目标要求无rollback写、TH=0/CTRL=0及两电流节点保3M，旧production实际额外rollback TH=1/CTRL=0/current=12A及curr2 snapshot，strict write-log断言第987行首次RED，日志[构建环境临时路径]。production source/dist仍SHA=bd113d63d8ebe161f2af53943c24fdb1c9a2a27d8c07150310209fa8963af237；唯一生产owner现已获明确source/dist修复授权，待实施及专项GREEN，尚无结果。此前48/48旧production套件不等于该路径最终安全收敛。新阶段（据production owner报告）：engine/lib/power.sh与dist共同SHA-256=f9769d908dae6ffe3aa8197d448b9c674614702c48ec1ca31eaecfa2306624c9；readback invalid时hard-cap不回current、thermal_active时不回gate、nonthermal仅回gate、pending保留。source/dist cmp、sh-n、diff-check及两项thermal写失败/一项nonthermal hard-cap定向case据作者报告通过。目标test调整read_count至3后据owner报告单项rc0；之后测试快照最终SHA-256=80be9da9196fac9c33ec3cca563ebfa473ca1ac877a32a1bf26a0f1907f68ec2，但该case限于专用readback-invalid hard-cap分支，非ordinary rollback覆盖。两名独立席此前核实engine/lib/power.sh及dist快照SHA-256共同为f9769d908dae6ffe3aa8197d448b9c674614702c48ec1ca31eaecfa2306624c9、cmp=0。随后owner报告ordinary thermal rollback修复source/dist共同SHA=868275b41902865e3d9f30a83537a4b00d2453b72266d4549845522264f422a3；本席未核验该当前hash，注明为owner报告。4bdaf...摘要旧报来源未确证。作者六项定向pass及test SHA=6dd83b26e43b857b26cf5a80c9eaddf91ded34a70de3cfc32697dfa0f2513397；无新完整power suite结果，且此前全套席因test SHA抄录错误未启动。strong新审查指出ordinary thermal_active（_hard_cap_reduce=0）通用rollback仍可能恢复旧TH=1及旧电流，涉及write_failed约785-805行、_now_uv invalid约822-838行、non-inf _readback_ok=0约837-858行；thermal limit降current、gate=0成功后current写/回读失败可触发，APL初始current<=cap亦可能进入。旧production快照下A/B/C三项ordinary regression均rc1并观察unsafe restore TH=1/current；C trace为CURR2_READ_1_NUMERIC/CURR2_READ_2_INVALID/CURR2_READ_3_NUMERIC，日志[构建环境临时路径]。新生产owner随后报告source/dist修复SHA=868275b41902865e3d9f30a83537a4b00d2453b72266d4549845522264f422a3及六项定向rc0（test SHA=6dd83b26e43b857b26cf5a80c9eaddf91ded34a70de3cfc32697dfa0f2513397）；报告hash尚未独立核验、无新全套结果。最新独立review发现另一既有路径：non-inf thermal读回为数字但未达target时仍写power_sig/write_ts，可能令同签名pending被60秒throttle延迟；据报告非本次修复引入，尚无RED/修复，测试owner正获授权验证。旧48/48仅限bd113d快照。随后production owner报告修复source/dist SHA=a727784fb035ffa5695152900fff86b546514cae75e6714b90705bda59db486d、cmp=0，sh-n及diff-check rc0；non-inf numeric overreadback未达标时pending仅记录实际读数、不创建power_sig/power_write_ts，让下一次同签名thermal调用绕过旧60s节流并重写。该source及此前六项修复hash为owner报告，本席未独立复核。测试owner称只改了上述两条断言以期待sig/time缺失，但修改后未运行测试、未重算test SHA；新测试owner收到暂停时是否又修改/运行，待当前文件状态核对，不能把现有编辑当GREEN。随后non-inf overreadback有效RED（据测试owner报告）：test_thermal_noninf_numeric_overreadback_retries_same_signature rc1，SHA-256=44f7e1bc39c13d30b4576c7ed484401ac80e9f1079e44ae2369fe769d9aeb289；首拍两节点写3M、读回假3.5M后pending，第二拍仅隔1秒且同签名无current写入。日志[构建环境临时路径] [构建环境临时路径]。production owner后报告source/dist共同SHA=a727784fb035ffa5695152900fff86b546514cae75e6714b90705bda59db486d、cmp0及sh-n/diff-check rc0；补丁令overreadback未达target时只记录实际读数、不创建power_sig/write_ts以解除下次同签名pending节流。均为owner报告、未独立核验。旧版明显超读同签名retry用例经首拍sig/time断言改正后据作者报告rc0，第二拍两节点均写3M；test编辑SHA曾报8458138d...，fresh验证须使用一致SHA。另3项hardcap invalid-current/invalid transition/gate据05ff报告rc0，六项计划另4项未跑，无完整套件。near-overread用例首轮在旧a727 production上有效RED：thermal_noninf_overreadback_within_tolerance_stays_pending实际apply_state=applied、预期pending，超目标约0.033%；日志[构建环境临时路径]。测试迭代SHA=d2ffa032ba307bd136887394a674f97573b759d0f994f196dd0d2888a619f7b3，修正后near定向据owner报告GREEN。然thermal定向集合仅10/11，test_thermal_noninf_second_current_invalid_readback_preserves_safe_reduction失败日志实际只显示curr2第一次numeric，fixture硬编码read2导致第二次invalid未触发；故不能说该路径触发后仍误apply。另curr=2.5M低于3M目标场景按thermal契约可能应apply但候选判pending，待核。此前停止后owner确认无baseline backup、不恢复；旧candidate source SHA=ac6fe7f03b79e070aaaac988708cc07cfb60185d90b14c9b94e1ad623f21db0a、dist SHA=3e4a8f27b97d375302325a72f8a89d885667da48e19923babcd345120fad146b、cmp1；sh-n/diff-check作者报告rc0，记录thermal.log。其后唯一source writer据owner/review报告将dist strict thermal上下限逻辑合入engine源并同步dist：source/dist共同SHA=3e4a8f27b97d375302325a72f8a89d885667da48e19923babcd345120fad146b、cmp0，sh-n/diff-check报告rc0。review口径：strict thermal actual<=target可拒绝超target，但dist也可能把实际低于target且超普通对称容差的读数过度判为pending，需按语义核验。测试唯一写者此前仅获准校准C为首次真实post-write curr2 invalid并加below-target case；后续owner报告两项单测SHA=a9d17975a772a84723767c834246a59df99cc3025b7aea4c19aa9f72bcb6d481、作者单项rc0；第一项覆盖首个post-write curr2 invalid，第二项below-target。此为owner报告，未独立核验，不能扩展为全套或业务验收。冻结snapshot验证结果（据独立full-suite席及owner报告）：production source/dist共同SHA=3e4a8f27b97d375302325a72f8a89d885667da48e19923babcd345120fad146b，test SHA=a9d17975a772a84723767c834246a59df99cc3025b7aea4c19aa9f72bcb6d481；独立命令`python3 -B scripts/power_node_recovery_regression.py` rc0，54/54通过，日志`[构建环境临时路径]。两sh-n、3文件diff-check rc0，末尾SHA未变。strong静态审查称无Required/Optional。第二名独立边界席c2a4仍在对同一hash执行子集，结果待回；54/54及strong静态review不替代独立边界终验。后续据主会话报告，正确修复包命令完成测试ZIP：首次变量注入错误命令rc127且未启动Gradle（[构建环境临时路径]。修正命令`env 'ORG_GRADLE_PROJECT_android.aapt2FromMavenOverride=/root/android/sdk/build-tools/35.0.0/aapt2' bash scripts/package_module.sh 3.1.94 --local --asset '热炸了工具箱_v3.1.94_热控修复测试_20261205.zip'`脚本rc0、Gradle BUILD SUCCESSFUL（[构建环境临时路径]。ZIP大小24258118 bytes、155 entries、SHA-256=733cf512f827310a54cf212004af03ee272a5f5ee1a1925755fc5d2f150a651b；manifest/app/签名/CRC/路径/权限检查通过，Python testzip=None、unzip -t rc0，thermal_core/battery/scripts/webroot/hyperosui/rearscreen等禁路径为0，battery根资产合规。附件据报告已发送。未安装、未真机验证、未发布/commit/push；bug-152保持collecting。本轮power冻结snapshot全套54/54已过，source静态审查无Required/Optional；第二名边界席子集结果待回，因此最终独立边界验收仍未结。旧48/48仅适用于旧bd113d快照，不作为本轮验收证据。audit完整门仍受环境阻塞；charge及power/daemon/App冻结复验仍待各自门禁。测试ZIP已构建并发送，但未安装、未真机验证、未发布/commit/push。aarch64宿主原生aapt不可执行的旧阻塞已由打包命令显式覆盖aapt2解决。2026-12-05真机只读采样（两席Shizuku摘要，设备标识脱敏）：Android17/OS4.0.4.0.XOBCNXM，App/模块3.1.94/404；当地UTC+8 16:58:02 AC/USB/Wireless false、status3，16:59:21及17:10:53 AC true、status2；事件约16:59:16→26→37 charging 1→0→1，随后PD `real_type=PD_PPS`、`pd_verified=1`。17:00诊断电流-4.742/-6.501/-6.090/-5.752A（间隔不等）；17:10 current_now=-5640000µA(-5.64A)、41.1°C、4588mV、SOC84%。target6000mA；单次snapshot apply_state=pending、sig=`inf|1|0|6000|0`；power_applied/thermal_ma/thermal_active字段缺失，当时wired_chg_curr及curr2各6000000µA，等于目标未超标；当前inf模式，未取得thermal cap/active，不声称热cap已应用。daemon.owner、daemon.pid、daemon.lock.d/pid均指11358，boot.pid=11187；模块boot PID11187、wrapper PID11245、locked child PID11358；源码有父shell等待locked-child架构，但无PPID/cmdline/stat/fdinfo，未独立确认单实例锁持有。首席所见engine/daemon日志更新时间16:44–16:45，未见明确warn/error/retry/pending；第二席未采日志，不能推断运行期无错误。没有改设备/配置/权限、复制私有日志或启停服务；未作连续完整采样，不诊断根因。bug-152仍collecting，原始日志仍为设备私有。",
+      "evidence": "多轮只读采样显示充电状态存在波动，但未取得可关联的同拍档位决策字段，无法区分模块配置、系统策略或适配器/驱动行为。没有证据确认慢充根因，也未修改设备配置。",
+      "fix_plan": "在既有diag_charge.log增加带独立标签的档位选择原因记录，变化即时、稳定每分钟记录；复用连接读取，保留原13列样本与收包流程，验证诊断不改变充电控制。不得据关联日志修改保护阈值或认定现场慢充已修。",
+      "resolution": "隔离回归与日志观察不能证明现场慢充已解决；同拍功率、SOC、温度和档位因果仍未确认。当前继续 collecting，不将任何单项测试或历史安装包等同真机修复证据。",
+      "affected": [
+        "engine/xjdaemon.sh",
+        "engine/lib/diag_log.sh",
+        "dist/HyperOS_XJ_New/engine/xjdaemon.sh",
+        "dist/HyperOS_XJ_New/engine/lib/diag_log.sh",
+        "scripts/scene_diagnostic_regression.py",
+        "ToolboxApp/androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+        "dist/热炸了工具箱_v3.1.94_APL与DTBO修复测试_取消开机备份_20261203_205533.zip",
+        "docs/项目记忆.md"
+      ]
+    },
+    {
       "id": "bug-148",
       "title": "无线充电异常，采集时无线接收端离线",
       "reported": "2026-11-19",
@@ -15,7 +401,12 @@
       "resolution": "独立保存无线快照的修复已被本轮策略取代：模块档位应用、节点回读及 power_restore 均不再访问无线控制节点；无线行为交由系统控制。隔离回归确认档位切换及恢复期间无线电流、ctrl 和 thermal 节点写入次数为0。真机充电效果和0x01掉线根因仍待测试包复现验证。",
       "evidence": "新测试包记录无线接收端上线及三档、四档切换。三档样本电池净充入峰值约29.28W、四档约16.56W，非底座输入功率。驱动在掉线前记录充电使能0/1切换，14:48:04出现power_good_off及RX_INT_ERR_CODE 0x01/dfx66，随后无线online/present归零。掉线前采样温度约32～35℃、电量约83%，不足以认定高温保护。模块同段有热控回调，但掉线后才出现显式thermal_remove改写，不能据此认定模块或底座是根因。错误码含义及wireless_chg_curr的小数值单位尚未确认。",
       "fix_plan": "让模块不控制无线电流、ctrl及thermal节点，无线充电交由系统原生管理；保留无线状态和驱动日志采集。由手机持有人在同一底座上验证模块档位不再改写无线节点且观察慢充/掉线是否仍发生。诊断的voltage_now/current_now为驱动原始值，不能将电池净功率当底座功率。",
-      "affected": ["engine/lib/diag_log.sh", "engine/lib/diag.sh", "engine/lib/power.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/diag_log.sh",
+        "engine/lib/diag.sh",
+        "engine/lib/power.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-146",
@@ -28,7 +419,10 @@
       "resolution": "在线时优先使用有效的协议字段，支持 USB 类型列表的当前项，并用在线 USB 的通用类型回退显示 USB PD。",
       "evidence": "充电快照显示 USB 在线且 type=USB_PD。引擎只选 real_type 或 usb_type，未回退到 type。Android 协议字段按非 null 取值，空字符串或无效枚举可屏蔽后续字段。厂商快充图标的具体显示条件未验证。",
       "fix_plan": "按有效值读取驱动协议，缺失时回退到当前在线 USB 的通用类型。仅有 USB_PD 时显示 PD，功率和 APDO 能力不用于推断正在使用的快充协议。覆盖有效、未知、缺失和离线输入。",
-      "affected": ["engine/lib/data.sh", "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt"]
+      "affected": [
+        "engine/lib/data.sh",
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt"
+      ]
     },
     {
       "id": "bug-147",
@@ -40,7 +434,13 @@
       "status": "3.1.67 接入 FreePPS 策略，待真机复测",
       "evidence": "日志记录一次 APL 降档及多次读取 APDO 标称能力，尚未定位同段重复 PD 合同切换。现有诊断按宽泛关键词保留最后 400 行，周期读数容易占满输出。较早一次慢充记录了快充退出与 9 V 请求，尚无法确定本次有相同原因。",
       "fix_plan": "保留带时间戳的连接、断开和 PD 协商事件。源码确认旧 PPS 守护会在已插线时覆盖验证节点，按 FreePPS v1.7.0 的协商策略替换为只在确认拔线后写入。用同一设备分别对照原装小米充电器与第三方 PPS 充电器的协议事件、节点回读及稳定功率，核实反复握手的实际原因。",
-      "affected": ["engine/lib/diag.sh", "engine/lib/apl.sh", "engine/lib/power.sh", "engine/lib/pps.sh", "engine/xjdaemon.sh"]
+      "affected": [
+        "engine/lib/diag.sh",
+        "engine/lib/apl.sh",
+        "engine/lib/power.sh",
+        "engine/lib/pps.sh",
+        "engine/xjdaemon.sh"
+      ]
     },
     {
       "id": "bug-140",
@@ -55,7 +455,10 @@
       "resolution": "单属性可用：两个都有值时要求一致，只缺一个则采用已有值，都为丢才拒绝。机型身份改以 ro.product.device（Android 标准设备代号）为主判据，odm.device 仅在主属性缺失时兑底；两者都命中但不同仍拒绝。状态页新增 slot_suffix/slot 原值，便于真机诊断。",
       "evidence": "真机截图：分区状态显示「槽位: 未知或 suffix/slot 矛盾」及「已拒绝: ro.boot.slot_suffix/slot 缺失或矛盾」，同时 local.img 已下载。历史诊断包未采集槽位属性，不能从旧包确认具体值。",
       "fix_plan": "已按“单属性容许 + 双属性矛盾拒绝”修正，并新增仅 slot_suffix、仅 ro.boot.slot、矛盾、全缺四种回归。",
-      "affected": ["engine/lib/dtbo.sh", "scripts/dtbo_regression.sh"]
+      "affected": [
+        "engine/lib/dtbo.sh",
+        "scripts/dtbo_regression.sh"
+      ]
     },
     {
       "id": "bug-139",
@@ -70,7 +473,12 @@
       "resolution": "统一用com.xiaomi.subscreencenter宿主存在性判定支持，移除Display #1兜底；引擎缓存支持结果，无宿主时拒绝开启并阻止重复拉起，覆盖两份配置残留的一次性清理及失败60秒重试；App服务与广播在通知/配置同步/唤醒锁前拦截无支持或关闭状态，停止后返回START_NOT_STICKY；支持设备开启先广播更新Prefs再准备目录。22项模拟回归通过，双实例独立沙箱验证通过；assembleDebug --offline成功，未安装APK、未真机验证。",
       "evidence": "用户要求无背屏手机增加校验避免重复加载。源码rear_ensure虽检查支持，但rear_push_config/ensure_data_dir可启动服务；BootReceiver按默认enabled偏好启动，ControlReceiver和RearService本身缺少宿主校验。has_subscreen的Display #1兜底可能把外接屏判为背屏；状态快照与实际启动使用不同判据。不能用背屏是否亮判断硬件是否支持，也不能据历史disabled日志断言hook加载失败。",
       "fix_plan": "以本模块必需的subscreencenter宿主作为统一判据，缓存支持结果并允许周期复查；引擎和App启动入口均拦截不支持设备，保留外观预览，关闭及旧状态清理幂等。",
-      "affected": ["engine/lib/rear.sh", "engine/lib/thermal.sh", "engine/xjctl.sh", "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/"]
+      "affected": [
+        "engine/lib/rear.sh",
+        "engine/lib/thermal.sh",
+        "engine/xjctl.sh",
+        "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/"
+      ]
     },
     {
       "id": "bug-134",
@@ -84,7 +492,11 @@
       "root_cause": "charge_control_limit 是范围受限的控制节点，不是µA电流节点；旧缓存/配置可把它当电流写入，并把枚举值当原电流快照。",
       "resolution": "仅接受已知µA电流节点；拒绝charge_control_limit、未知override和旧缓存，错误枚举时清理其不兼容原值快照并重新探测。空/未知节点时保留无法证明失效的原值快照。模拟节点边界回归通过；未在K70或其他真机写节点。",
       "evidence": "原诊断包保留如下：config/rt_charge_node为/sys/class/power_supply/battery/charge_control_limit，原值7且最大值16；历史日志显示目标单位与该节点类型不匹配。当前工作区修复以明确节点白名单拒绝该类型，不据此推断3.1.62源码内部写路径。",
-      "affected": ["engine/lib/thermal.sh", "engine/lib/power.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/thermal.sh",
+        "engine/lib/power.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-135",
@@ -113,7 +525,12 @@
       "root_cause": "APL故障事件识别不稳定，锁定期温度回升分支仍可上调；档案判定适配器变化时将目标恢复至上限，绕过塌陷锁定；硬故障检测把完整dmesg作为外部printf参数后才截取，日志过大触发Argument list too long并静默漏判。APL目标需写入但无回读失败诊断。",
       "resolution": "采用事件游标，故障降档不高于故障前目标；塌陷/硬故障锁定期不执行温度回升或上探；适配器档案重置先读取锁定状态，锁内保留已降目标；硬故障检测改为先限取最近300行及64KiB再解析，超大日志回归确认仍能识别新增故障；过热交还DT温控时不写电流；APL目标回读失败按相同目标累计并限频记录，仍受控重试。scripts/charge_control_regression.py通过；实际功率稳定性仍待真机采样。",
       "evidence": "2026-11-16 20:15诊断包APL日志反复记载适配器变更后塌陷降档；同段采样20:08:13显示APL目标由20000mA变10000mA、20:08:52采样节点回读10000000µA，表明降档曾生效但不排除重置导致再次升目标。daemon.log多条printf Argument list too long与APL将整份dmesg传给printf后才截300行的代码路径吻合，原始行无时间戳，不能确认错误频率及实际影响。scripts/charge_control_regression.py覆盖锁内档案重置保持目标、超大dmesg识别事件、游标、高温及节点边界。",
-      "affected": ["engine/lib/apl.sh", "dist/HyperOS_XJ_New/engine/lib/apl.sh", "engine/lib/power.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/apl.sh",
+        "dist/HyperOS_XJ_New/engine/lib/apl.sh",
+        "engine/lib/power.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-137",
@@ -128,7 +545,10 @@
       "resolution": "由bug-139的幂等rear_stop及失败限频清理覆盖；重复off/tick只首次下发关闭与日志，22项背屏回归通过，未另改渲染。",
       "evidence": "20261114-215553包rearscreen.log共6712行，其中6707行为『lsposed overlay disabled』（第3行起，持续到第6708行之后），自2026-11-14 16:10:31至21:11:37约每2～3秒一条；同设备20261114-161132包rearscreen.log仅41行且为215553包严格前缀（末行16:11:32），刷屏在16:10后持续累积，属同一份日志，不重复计数。日志表明关闭路径被反复执行；disabled文本本身不证明LSPosed未加载、overlay故障或重试失败。",
       "fix_plan": "待授权后取得对应版本源码，核对背屏关闭命令是否每拍重复执行；正常关闭仅在状态变化时记日志，避免重复输出。",
-      "affected": ["engine/lib/rear.sh", "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/"]
+      "affected": [
+        "engine/lib/rear.sh",
+        "ToolboxApp/androidApp/src/main/java/com/hyperos/xj/rear/"
+      ]
     },
     {
       "id": "bug-138",
@@ -143,7 +563,9 @@
       "resolution": "直接读取并区分EACCES/ENOENT，权限失败60秒退避、缺失5秒重探，拒绝时停止本轮节点探测；可读实时值覆盖快照，部分读数使用限频root基底补全。未放宽SELinux、无新增后台轮询。22条真实Kotlin/JVM断言及整体8项回归通过，未验证真机AVC数量。",
       "evidence": "20261114-215553包dmesg_charge.txt共399行，73行含app=com.hyperos.xj，形如type=1400 avc: denied { search } for comm=DefaultDispatch name=battery dev=sysfs scontext=u:r:untrusted_app tcontext=u:object_r:vendor_sysfs_battery_supply tclass=dir permissive=0，首行为第1行；dmesg_tail.txt另有5行同类记录。20261114-161132包dmesg_charge.txt第46、150、151、380～382行等共16行、dmesg_tail.txt 6行同类记录。两包uptime分别为15134与23599，属两次不同启动，不是同一批audit。拒绝目标是battery sysfs目录的search权限，与App状态采集时序吻合，但不能仅凭日志判定读取全部失败或与功率波动直接相关。",
       "fix_plan": "待授权后确认拒绝确由本App状态采集触发，核对其读取sysfs的路径与sepolicy允许范围，评估改用可读接口或补规则。",
-      "affected": ["ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt"]
+      "affected": [
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt"
+      ]
     },
     {
       "id": "bug-131",
@@ -157,7 +579,11 @@
       "root_cause": "inf档签名未纳入APL目标，节点确认安顿后提前返回，未应用APL后续目标。",
       "resolution": "把APL目标和启用状态纳入inf签名；目标变化按最小写入间隔受控下发，硬故障紧急退让可一次性放行；校验回读并限频记录未生效目标。模拟回归通过，驱动实际接受情况待真机。",
       "evidence": "原诊断包显示APL目标7800mA而采样电流节点仍12400000µA；scripts/charge_control_regression.py覆盖后续目标更新和节流。",
-      "affected": ["engine/lib/power.sh", "engine/lib/apl.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/power.sh",
+        "engine/lib/apl.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-132",
@@ -171,7 +597,10 @@
       "root_cause": "按滚动窗口命中数量比较会在窗口移动时重复或漏掉新增硬故障事件。",
       "resolution": "游标按boot_id、事件时间、摘要及同事件出现序号识别增量；首次历史基线、重启、滚动窗口和不可读日志均有独立处理。dmesg不可读返回状态2且不推进游标。模拟回归通过，真机dmesg权限/格式仍待验证。",
       "evidence": "scripts/charge_control_regression.py覆盖同时间不同摘要、重复事件、滚动窗口和不可读日志；APL采样改为内存截取最近300行，不再每拍落盘完整dmesg。",
-      "affected": ["engine/lib/apl.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/apl.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-133",
@@ -183,7 +612,12 @@
       "status": "已授权诊断与修复，完整根因仍待核实",
       "evidence": "20261116-113716包：11:32:30～11:37:03共83条充电样本，电量10降至1～2，温度36.4升至44.0℃；电池侧有符号功率-8.60～11.72W，不能当成插头输入功率。USB快照8.704V/1.587A约13.81W，power_max=67是报告能力。dmesg_charge最后400行有35条untrusted_app/DefaultDispatch访问battery被拒绝；App每700ms读取状态且每次先重试sysfs，与刷屏现象吻合，但尚未用UID映射证实全部日志来自本App。配置APL/PPS/解容/云控开启，no_hitemp_stop=true。",
       "fix_plan": "先核实拒绝日志UID与App来源、充电器输入及电池净功率口径，关联完整驱动故障时序；不凭快照判定电池或充电器损坏，不自动改保护开关。",
-      "affected": ["ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/App.kt:80", "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt:22", "engine/lib/apl.sh", "engine/lib/power.sh"]
+      "affected": [
+        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/App.kt:80",
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ToolboxRuntimeBridge.android.kt:22",
+        "engine/lib/apl.sh",
+        "engine/lib/power.sh"
+      ]
     },
     {
       "id": "bug-125",
@@ -197,7 +631,11 @@
       "root_cause": "原检查仅凭解容状态/内容相同推断 bind mount，未核对 PID1 挂载视角；Android 独立/data挂载还会使mountinfo root与绝对源路径不一致。",
       "resolution": "严格检查子命令退出码与unlock/baa状态；从/proc/1/mountinfo按最长挂载前缀、major:minor及文件系统root映射预期源，并经/proc/1/root校验源目标inode、哈希和标签。不确定时FAIL，不以自身namespace冒充PID1。多种mount布局纳入回归；容器通过不代表真机。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，含独立/data、子挂载与挂载源判定模拟。",
-      "affected": ["engine/lib/selfcheck.sh", "engine/xjctl.sh", "engine/lib/battery.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh",
+        "engine/xjctl.sh",
+        "engine/lib/battery.sh"
+      ]
     },
     {
       "id": "bug-126",
@@ -211,7 +649,9 @@
       "root_cause": "PID文件中的PID可能被复用，单看/proc/PID存在不能证明是本模块daemon。",
       "resolution": "读取cmdline argv并精确核对本模块engine/xjdaemon.sh身份，status失败或身份无法确认不报告存活。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，覆盖PID复用与argv边界。",
-      "affected": ["engine/lib/selfcheck.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh"
+      ]
     },
     {
       "id": "bug-127",
@@ -225,7 +665,10 @@
       "root_cause": "日志超限截尾会移除表头，仅检查表头不兼容设备上的实际日志留存格式。",
       "resolution": "允许截尾后缺表头，校验最新段时间以及13列有效业务数据行；未来时间与非法字段拒绝。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，覆盖截尾、有无表头和字段边界。",
-      "affected": ["engine/lib/selfcheck.sh", "engine/lib/diag_log.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh",
+        "engine/lib/diag_log.sh"
+      ]
     },
     {
       "id": "bug-128",
@@ -239,7 +682,10 @@
       "root_cause": "旧判据只限制最大年龄，未来时间戳产生负年龄仍可通过。",
       "resolution": "拒绝未来时间戳，阈值按86400秒调度间隔加3600秒宽限；文案仅说明调度记录，不声称全部文件清理成功。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，覆盖未来时间及阈值边界。",
-      "affected": ["engine/lib/selfcheck.sh", "engine/lib/retention.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh",
+        "engine/lib/retention.sh"
+      ]
     },
     {
       "id": "bug-129",
@@ -253,7 +699,9 @@
       "root_cause": "旧检查仅匹配首尾大括号与键名，未按JSON语法解析，也忽略status调用错误。",
       "resolution": "逐字符校验完整flat JSON语法、字符串转义、重复键、必需字段及status退出码；转义键名先解码规范化再判重复。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，覆盖Unicode/转义重复键、非法语法与真实status样本。",
-      "affected": ["engine/lib/selfcheck.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh"
+      ]
     },
     {
       "id": "bug-130",
@@ -267,7 +715,10 @@
       "root_cause": "旧判据未先识别背屏宿主能力和关闭状态；dumpsys ServiceRecord字段假设也不符合Android真实输出。",
       "resolution": "无背屏机型背屏项SKIP；配置一致性与最新关闭轨迹按支持状态判定。服务运行识别真实app=ProcessRecord/app=null；后台限制导致可选FGS缺失记HUMAN，不把overlay功能判坏。",
       "evidence": "scripts/selfcheck_regression.sh 91/91通过，覆盖无背屏、关闭、真实ServiceRecord和多条记录。",
-      "affected": ["engine/lib/selfcheck.sh", "engine/lib/rear.sh"]
+      "affected": [
+        "engine/lib/selfcheck.sh",
+        "engine/lib/rear.sh"
+      ]
     },
     {
       "id": "bug-123",
@@ -302,6 +753,109 @@
   ],
   "fixed": [
     {
+      "id": "bug-155",
+      "title": "xjctl 电池变更失败码被描述更新覆盖，PPS restore 漏共享锁",
+      "reported": "2026-12-02",
+      "type": "bug",
+      "version_seen": "3.1.94（404）工作区",
+      "device": "隔离Shell回归与只读审查",
+      "status": "代码已修，隔离回归通过；未真机复测",
+      "root_cause": "unlock/cycle 命令在失败后仍执行 update_module_desc，末尾成功码覆盖前序失败；battery pps restore 未分类为写操作。",
+      "resolution": "对 unlock on/off、cycle clear/set 的失败码立即退出；将 battery pps restore 纳入共享 writer lock 分类。新增 xjctl_mutation_regression 覆盖。",
+      "affected": [
+        "engine/xjctl.sh",
+        "dist/HyperOS_XJ_New/engine/xjctl.sh",
+        "scripts/xjctl_mutation_regression.py"
+      ]
+    },
+    {
+      "id": "bug-154",
+      "title": "BAA 服务重启失败后目标所有权记录丢失",
+      "reported": "2026-12-02",
+      "type": "bug",
+      "version_seen": "3.1.94（404）工作区",
+      "device": "隔离Shell回归",
+      "status": "代码已修，隔离回归通过；未真机复测",
+      "root_cause": "baa_umount 在确认卸载后先删除 baa_target，再调用 setprop 重启 batteryantiaging；重启失败导致重试失去原目标身份。",
+      "resolution": "先确认服务重启成功再删除 baa_target；重启失败保留记录。回归覆盖未知机型下按已记录目标重试，不推测其他目标。",
+      "affected": [
+        "engine/lib/battery.sh",
+        "dist/HyperOS_XJ_New/engine/lib/battery.sh",
+        "scripts/battery_recovery_regression.py"
+      ]
+    },
+    {
+      "id": "bug-153",
+      "title": "daemon 每拍重启子 shell 丢失跨拍状态且 boot 恢复未持 writer 锁",
+      "reported": "2026-12-02",
+      "type": "bug",
+      "version_seen": "3.1.94（404）工作区",
+      "device": "隔离生命周期审查",
+      "status": "代码已修，隔离回归通过；未真机复测",
+      "root_cause": "常驻主循环每拍 run_locked tick 启动新 shell，TICK_N、PPS owner 等内存状态无法跨拍保留；开机 rear_boot_recover 未经过共享 writer 锁。",
+      "resolution": "常驻 daemon 主 shell 在每拍直接 acquire writer lock，调用 locked_dispatch/run_tick 后释放；boot recovery 同样在 writer lock 中执行。隔离生命周期与idle dispatch回归通过。",
+      "affected": [
+        "engine/xjdaemon.sh",
+        "dist/HyperOS_XJ_New/engine/xjdaemon.sh",
+        "scripts/lifecycle_safety_regression.py",
+        "scripts/idle_dispatch_regression.py"
+      ]
+    },
+    {
+      "id": "bug-151",
+      "title": "关闭充电场景时守护忽略用户默认档位",
+      "reported": "2026-11-27",
+      "type": "bug",
+      "version_seen": "3.1.94（404）诊断配置与当前工作区",
+      "device": "REDMI K90（annibale）；隔离沙箱复现",
+      "status": "代码已修，隔离回归通过，未打包，待真机验证",
+      "evidence": "诊断配置为 default_mode=unlimited、charge_mode=false；充电样本中997条对应default，非充电样本中1562条对应unlimited。当前run_tick在USB/无线在线且charge_mode=false时硬编码default，符合该分组；逐次切换时的连接节点原始值仍未验证。",
+      "fix_plan": "充电场景未启用时应用default_mode；保留启用充电场景后的档位优先级。",
+      "root_cause": "run_tick对charge_mode=false分支硬编码default，没有读取配置中的default_mode。",
+      "resolution": "关闭充电场景时改为读取default_mode；新增真实run_tick隔离回归，覆盖USB在线、场景关闭及default_mode=level_3。",
+      "affected": [
+        "engine/xjdaemon.sh",
+        "dist/HyperOS_XJ_New/engine/xjdaemon.sh",
+        "scripts/charge_control_regression.py"
+      ]
+    },
+    {
+      "id": "bug-150",
+      "title": "smart_fv 原值快照缺失时每拍重复记录恢复警告",
+      "reported": "2026-11-27",
+      "type": "bug",
+      "version_seen": "3.1.94（404）诊断包与当前工作区",
+      "device": "Xiaomi 15 Ultra；另有隔离沙箱复现",
+      "status": "代码已修，隔离回归通过，未打包，待真机验证",
+      "evidence": "诊断日志中缺少原值快照警告重复36次；隔离沙箱预置恢复待办及缺失快照后，旧逻辑每次重试均会重复记录。",
+      "fix_plan": "保留恢复待办并继续重试，只在首次记录该状态时输出警告；不得猜测或合成原值。",
+      "root_cause": "恢复待办文件在重试期间持续存在，但缺少快照分支每拍均无条件写相同警告。",
+      "resolution": "在恢复待办文件中记录该警告已输出状态，后续重试不重复刷日志；待办仍保留，快照缺失时不写入 smart_fv。",
+      "affected": [
+        "engine/lib/battery.sh",
+        "dist/HyperOS_XJ_New/engine/lib/battery.sh",
+        "scripts/battery_idle_regression.py"
+      ]
+    },
+    {
+      "id": "bug-149",
+      "title": "守护读取缺失的前台租约文件时重复输出 Shell 错误",
+      "reported": "2026-11-27",
+      "type": "bug",
+      "version_seen": "当前工作区（未打包）",
+      "device": "隔离Shell回归；未在真机复现",
+      "status": "代码已修，隔离回归通过，未打包，待真机验证",
+      "evidence": "Xiaomi 15 Ultra 诊断日志中，缺失 visible.until 的读取错误重复出现；沙箱将函数路径指向不存在文件时，旧代码每次调用均向 stderr 输出打开失败错误。",
+      "fix_plan": "在尝试打开租约文件前屏蔽读取错误，保留已有数字及时间窗校验，并兼容无尾换行的时间戳。",
+      "root_cause": "shell 从左至右处理重定向，输入文件打开发生在后置的 2>/dev/null 屏蔽生效之前。",
+      "resolution": "对包含输入读取的命令组设置 2>/dev/null；回归覆盖缺失文件无输出、有效时间戳无尾换行、时间边界及过期/过远值。",
+      "affected": [
+        "engine/xjdaemon.sh",
+        "dist/HyperOS_XJ_New/engine/xjdaemon.sh",
+        "scripts/charge_control_regression.py"
+      ]
+    },
+    {
       "id": "bug-141",
       "title": "电压采样失败被当成零电压触发关机",
       "reported": "2026-11-18",
@@ -314,7 +868,10 @@
       "root_cause": "sample 将读取失败归零，关机守卫未排除零电压。",
       "fixed_in": "3.1.66（376）",
       "resolution": "关机比较增加 BAT_VOLT>0 条件，覆盖缺失、非法、零、高于阈值及低于阈值。",
-      "affected": ["engine/xjdaemon.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/xjdaemon.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-142",
@@ -329,7 +886,11 @@
       "root_cause": "备份未检查复制返回码，还原未验证备份且先清空目标，调用方吞掉失败。",
       "fixed_in": "3.1.66（376）",
       "resolution": "检查备份复制及标记写入，拒绝只有标记的空备份；还原临时副本完成权限准备后交换目录并支持失败回滚；档位和旁路应用需先备份；还原失败不更新模式，--once 透传失败。",
-      "affected": ["engine/lib/thermal.sh", "engine/xjdaemon.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/thermal.sh",
+        "engine/xjdaemon.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-143",
@@ -344,7 +905,10 @@
       "root_cause": "APL 写出低于2000mA的目标后，下一拍起始目标拒绝沿用并回到高目标。",
       "fixed_in": "3.1.66（376）",
       "resolution": "历史目标下限改为300mA，保留现有温度斜率、功率下限和恢复策略。",
-      "affected": ["engine/lib/apl.sh", "scripts/charge_control_regression.py"]
+      "affected": [
+        "engine/lib/apl.sh",
+        "scripts/charge_control_regression.py"
+      ]
     },
     {
       "id": "bug-144",
@@ -359,7 +923,10 @@
       "root_cause": "settings.json 首次复制早于平台识别和模板替换。",
       "fixed_in": "3.1.66（376）",
       "resolution": "后移配置初始化，覆盖联发科首装、升级保留和高通首装。",
-      "affected": ["dist/HyperOS_XJ_New/customize.sh", "scripts/app_status_install_regression.py"]
+      "affected": [
+        "dist/HyperOS_XJ_New/customize.sh",
+        "scripts/app_status_install_regression.py"
+      ]
     },
     {
       "id": "bug-145",
@@ -374,7 +941,11 @@
       "root_cause": "未检查还原命令状态且成功提示为固定文本；thermal set default 后 apply 仍可能选中充电或游戏场景。",
       "fixed_in": "3.1.66（376）",
       "resolution": "报告区分命令完成与失败，失败保留数据；禁用后应用使还原不重新进入充电场景；命令完成不等同硬件回读验证，报告保留节点值。",
-      "affected": ["dist/HyperOS_XJ_New/uninstall.sh", "engine/xjdaemon.sh", "scripts/app_status_install_regression.py"]
+      "affected": [
+        "dist/HyperOS_XJ_New/uninstall.sh",
+        "engine/xjdaemon.sh",
+        "scripts/app_status_install_regression.py"
+      ]
     },
     {
       "id": "bug-068",
@@ -540,16 +1111,16 @@
       "version_seen": "3.1.10 (320)",
       "device": "haotian",
       "status": "已修待复测",
-      "evidence": "用户反馈：预览背景还是不会动、点“清除卡片背景”后变黑（期望恢复内置默认图）。Shizuku 直读设备（已重启、模块 3.1.10 生效）：引擎侧 /data/local/tmp/xj_rear_bg.gif 已铺（8003381 字节）、两个 rear.conf 的 bg 均为 image:/data/local/tmp/xj_rear_bg.gif；但 App 外部目录只有旧 xj_rear_bg.png、无 xj_rear_bg.gif。App 预览取帧走 rearBgGifPreviewPath()（只认 App 侧副本），副本缺失即返回 null → 预览黑。",
+      "evidence": "用户反馈：预览背景还是不会动、点“清除卡片背景”后变黑（期望恢复内置默认图）。Shizuku 直读设备（已重启、模块 3.1.10 生效）：引擎侧 [设备本地私有路径] 已铺（8003381 字节）、两个 rear.conf 的 bg 均为 image:[设备本地私有路径] App 外部目录只有旧 xj_rear_bg.png、无 xj_rear_bg.gif。App 预览取帧走 rearBgGifPreviewPath()（只认 App 侧副本），副本缺失即返回 null → 预览黑。",
       "root_cause": "service.sh 往 /storage/emulated/0/... 镜像 App 副本时该 FUSE 目录尚未就绪，写入静默失败（有容错不报错）；App 侧无兜底",
-      "fix_plan": "① service.sh 镜像前等 App files 目录可写（最多 ~60s，超时跳过并记日志）；② App 侧 rearBgGifPreviewPath 在副本缺失时经 su 从 /data/local/tmp/xj_rear_bg.gif 复制自铺（IO/su 不得阻塞主线程）",
+      "fix_plan": "① service.sh 镜像前等 App files 目录可写（最多 ~60s，超时跳过并记日志）；② App 侧 rearBgGifPreviewPath 在副本缺失时经 su 从 [设备本地私有路径] 复制自铺（IO/su 不得阻塞主线程）",
       "affected": [
         "dist/HyperOS_XJ_New/service.sh",
         "app/src/androidMain/kotlin/com/hyperos/xj/runtime/BackgroundPicker.android.kt",
         "app/src/commonMain/kotlin/com/hyperos/xj/pages/LookPage.kt"
       ],
       "fixed_in": "3.1.11（321，未发布）",
-      "resolution": "service.sh 镜像 App 副本前先每秒探针等待 $BG_APP_DIR 可写（最多 60s，超时记日志跳过）；App 侧 rearBgGifPreviewPath 改为 suspend，新增 restoreEngineGifCopy：副本缺失且当前背景为默认路径时经 su 从 /data/local/tmp/xj_rear_bg.gif 复制自铺（cp+chmod 0644+chown app uid），LookPage 仅在 bg 为默认路径时触发自铺以免把用户自选 PNG 拉回 GIF"
+      "resolution": "service.sh 镜像 App 副本前先每秒探针等待 $BG_APP_DIR 可写（最多 60s，超时记日志跳过）；App 侧 rearBgGifPreviewPath 改为 suspend，新增 restoreEngineGifCopy：副本缺失且当前背景为默认路径时经 su 从 [设备本地私有路径] 复制自铺（cp+chmod 0644+chown app uid），LookPage 仅在 bg 为默认路径时触发自铺以免把用户自选 PNG 拉回 GIF"
     },
     {
       "id": "bug-058",
@@ -559,7 +1130,7 @@
       "version_seen": "3.1.9 (319)",
       "device": "haotian",
       "status": "已修待复测",
-      "evidence": "用户截图：外观页背屏预览只有液体/百分比/数据行，背景纯黑。Shizuku 直读设备：rearscreen_supported=0（haotian 无背屏）、rear_bg=image:/data/local/tmp/xj_rear_bg.png、App 外部副本与 /data/local/tmp 副本均存在可读。定位：LookPage 读取背景的整段（readRearCardBg → bg 分支 → rearCardBgImage/rearCardBgGifPath）包在 if (status.rearScreenSupported) 内，无背屏机型直接跳过，预览永无背景。",
+      "evidence": "用户截图：外观页背屏预览只有液体/百分比/数据行，背景纯黑。Shizuku 直读设备：rearscreen_supported=0（haotian 无背屏）、rear_bg=image:[设备本地私有路径] 外部副本与 /data/local/tmp 副本均存在可读。定位：LookPage 读取背景的整段（readRearCardBg → bg 分支 → rearCardBgImage/rearCardBgGifPath）包在 if (status.rearScreenSupported) 内，无背屏机型直接跳过，预览永无背景。",
       "root_cause": "预览背景加载被 rearScreenSupported（无背屏=0）能力检测挡住，与 bug-044「无背屏也保留预览 UI」冲突",
       "fix_plan": "去掉 LookPage 背景读取外层的 if (status.rearScreenSupported)",
       "affected": [
@@ -699,7 +1270,7 @@
         "app/src/androidMain/kotlin/com/hyperos/xj/runtime/BackgroundPicker.android.kt:60"
       ],
       "fixed_in": "3.1.8（318，未发布）",
-      "resolution": "LookPage 预览传 bgColor=rearCardBg 与 bgImage；RearScreen.parseRearColor 支持 color: 前缀，新增 bgImage 位图铺底；写图时额外落一份可读副本到 App 外部目录 xj_rear_bg.png，预览免 su 直读（下发给引擎的路径仍是 /data/local/tmp/xj_rear_bg.png）"
+      "resolution": "LookPage 预览传 bgColor=rearCardBg 与 bgImage；RearScreen.parseRearColor 支持 color: 前缀，新增 bgImage 位图铺底；写图时额外落一份可读副本到 App 外部目录 xj_rear_bg.png，预览免 su 直读（下发给引擎的路径仍是 [设备本地私有路径]"
     },
     {
       "id": "bug-048",
@@ -766,7 +1337,7 @@
       "status": "已修待复测",
       "evidence": "用户复反馈：在外观页给背屏卡片换纯色/图片背景，背屏实际不生效。定位：App 用 shell 直接 sed 把 bg= 写进 rear.conf（LookPage.kt:411 rearBgWriteCommand），但引擎 write_config()（engine/lib/rear.sh:66-97）只写 enabled/keep_on/accent/font_scale/fields，daemon 每 30 拍（rear_tick）与 xjctl rear set（rear_push_config）都会重写 rear.conf 且不带 bg 行，App 写入的 bg 立即被抹掉；xjctl rear set 也不接受 bg 键（xjctl.sh:243 只认 fields/font_scale/accent）。次要点：图片写在 App 外部私有目录 /storage/emulated/0/Android/data/com.hyperos.xj/files/rear_bg.png，权限默认 0600，hook（subscreencenter 进程）能否读到未验证。",
       "root_cause": "背景没有进入引擎的持久化键：引擎任何一次重写 rear.conf 都会丢掉 App 直接写入的 bg 行",
-      "fix_plan": "①settings.conf 增加 rear_bg 持久键；②xjctl rear set 支持 bg=color:#RRGGBB|image:<path>|空（清空）并校验；③rear.sh write_config 输出 bg 行、send_control 广播带 bg；④图片改写到 hook 可读的 /data/local/tmp/xj_rear_bg.png（0644）并在 /data/local/tmp/xj_rear.conf 同步 bg=image:；⑤App rearBgWriteCommand/Clear 改为走 xjctl rear set bg=",
+      "fix_plan": "①settings.conf 增加 rear_bg 持久键；②xjctl rear set 支持 bg=color:#RRGGBB|image:<path>|空（清空）并校验；③rear.sh write_config 输出 bg 行、send_control 广播带 bg；④图片改写到 hook 可读的 [设备本地私有路径] [设备本地私有路径] 同步 bg=image:；⑤App rearBgWriteCommand/Clear 改为走 xjctl rear set bg=",
       "affected": [
         "engine/lib/rear.sh",
         "engine/xjctl.sh",
@@ -775,7 +1346,7 @@
         "battery/config/settings.conf"
       ],
       "fixed_in": "3.1.7（317，未发布）",
-      "resolution": "引擎侧持久化 rear_bg：xjctl rear set 支持 bg= 键、rear.sh write_config/send_control 带 bg、settings.conf 加 rear_bg；App 改走 Engine.rearSetBg、图片改写 /data/local/tmp/xj_rear_bg.png；ControlReceiver 补 bg extra（此前广播会整体重写 rear.conf 把 bg 抹掉）"
+      "resolution": "引擎侧持久化 rear_bg：xjctl rear set 支持 bg= 键、rear.sh write_config/send_control 带 bg、settings.conf 加 rear_bg；App 改走 Engine.rearSetBg、图片改写 [设备本地私有路径] 补 bg extra（此前广播会整体重写 rear.conf 把 bg 抹掉）"
     },
     {
       "id": "bug-045",
@@ -828,7 +1399,7 @@
       "version_seen": "3.1.6 (316)",
       "device": "haotian",
       "status": "已修待复测",
-      "evidence": "用户要求重构背屏（副屏）上显示的 UI，明确不是手机 App 里的卡片。已提供参考：①参考仓库 https://github.com/AntiOblivionis/MiRearScreenSwitcher（原 GoldenglowSusie，Flutter+Shizuku 背屏切换器；充电动画在 android/app/src/main/java/com/tgwgroup/MiRearScreenSwitcher/LightningShapeView.java + RearScreenChargingActivity.java）；②效果视频 .aicode/attachments/share_c4c18f43d0946a2fc0c88cfc28acc583.mp4（9.8s/720x1080，帧已提取到 .aicode/tmp/frames/）：深色自定义背景上，液体满波按电量高度填充、中央 ⚡+大号百分比、底部一行 4 项实时数据（功率/温度/电流/容量）、液体内有气泡，文字淡入。",
+      "evidence": "用户要求重构背屏（副屏）上显示的 UI，明确不是手机 App 里的卡片。已提供参考：①参考仓库 https://github.com/AntiOblivionis/MiRearScreenSwitcher（原 GoldenglowSusie，Flutter+Shizuku 背屏切换器；充电动画在 android/app/src/main/java/com/tgwgroup/MiRearScreenSwitcher/LightningShapeView.java + RearScreenChargingActivity.java）；②效果视频 .aicode/attachments/share_c4c18f43d0946a2fc0c88cfc28acc583.mp4（9.8s/720x1080，帧已提取到 .aicode[构建环境临时路径] ⚡+大号百分比、底部一行 4 项实时数据（功率/温度/电流/容量）、液体内有气泡，文字淡入。",
       "root_cause": "现有 PanelView 为 976 宽基准自绘：中央液态圆环+实时功率+四角指标+底部状态条，元素固定，与目标效果（液体波浪铺满+中央百分比）不同",
       "fix_plan": "在本项目架构下实现该视觉效果：把 LightningShapeView 的液体/波浪(sin+waveOffset)/气泡/重力倾斜算法移植为 PanelView 内的充电视图（Java 自绘，同技术栈）；触发走已有的 overlay tick（充电中切到动画视图），不做 MRSS 的 display 投射（AGENTS/踩坑#4 明确禁止）；电量/功率/温度/电流/容量取 BatteryReader/ChargeState 现有字段。待用户确认范围（仅充电时显示 vs 常态）后实施",
       "affected": [
@@ -1229,7 +1800,7 @@
       "status": "已修待复测",
       "evidence": "log/battery.log: 'BAA source missing: /data/adb/modules/HyperOS_XJ/battery/baa/payload_BAA_config_mivendor.json'；真机 getprop ro.product.vendor.device=mivendor，ro.product.odm.device=haotian；模块只带 payload_BAA_config_haotian.json",
       "root_cause": "机型代号取自 ro.product.vendor.device（本机为 mivendor），应为 ro.product.odm.device；customize.sh 安装时写入 settings.conf 的 dev_code=mivendor，battery.sh 的 dev_code() fallback 顺序同样偏后",
-      "fix_plan": "改用参考模块 battery_tune v3.12.9 的白名单匹配法：customize.sh:31-46 依次读 ro.product.device/vendor.device/name，命中 15 机型白名单即为 dev_code，未命中直接 abort；common.sh:22-30 运行时再兜底标 unsupported 并跳过 BAA/DTBO。参考实现已解包到 .aicode/tmp/ref_battery/",
+      "fix_plan": "改用参考模块 battery_tune v3.12.9 的白名单匹配法：customize.sh:31-46 依次读 ro.product.device/vendor.device/name，命中 15 机型白名单即为 dev_code，未命中直接 abort；common.sh:22-30 运行时再兜底标 unsupported 并跳过 BAA/DTBO。参考实现已解包到 .aicode[构建环境临时路径]",
       "affected": [
         "dist/HyperOS_XJ_New/customize.sh",
         "engine/lib/battery.sh:20",
@@ -1417,7 +1988,7 @@
       "status": "已修待复测",
       "evidence": "用户指示：会提供参考模块，学习借鉴后融合进主引擎",
       "root_cause": "新引擎目前缺旧模块的云控/APL 等实现（见 bug-004/005）",
-      "fix_plan": "参考模块已收到并解包到 .aicode/tmp/ref_battery/（battery_tune v3.12.9），三份精读结论已并入 bug-001/004/005/006/023/024。移植原则：旧模块的 charge_guard / cloud_guard watch / apl / thermal_guard / fv_guard / cycle_guard 等常驻进程全部收敛为 xjdaemon.sh run_tick 内的按拍函数，不新增常驻脚本。设备上还有一套本项目旧部署 /data/adb/MiWKJR（见 bug-022）在并行运行，移植前需先决定其去留",
+      "fix_plan": "参考模块已收到并解包到 .aicode[构建环境临时路径] v3.12.9），三份精读结论已并入 bug-001/004/005/006/023/024。移植原则：旧模块的 charge_guard / cloud_guard watch / apl / thermal_guard / fv_guard / cycle_guard 等常驻进程全部收敛为 xjdaemon.sh run_tick 内的按拍函数，不新增常驻脚本。设备上还有一套本项目旧部署 /data/adb/MiWKJR（见 bug-022）在并行运行，移植前需先决定其去留",
       "affected": [
         "engine/xjdaemon.sh",
         "engine/lib"
@@ -1532,7 +2103,7 @@
       ],
       "fixed_in": "3.1.1（311，未发布）",
       "resolution": "根因：data.sh 仅按 battery/status==Charging 判充电；涓流/温控暂停时 status 抖动，场景在充电/非充电间反复切（实测 default_mode<->charge_level 每数分钟切一次）。改为非放电状态一律以 usb/online 判定。真机热修后 120 秒内零次切换。",
-      "fixed_note": "热修备份在设备 /data/local/tmp/data.sh.bak；长时稳定性待观察",
+      "fixed_note": "热修备份在设备 [设备本地私有路径]",
       "verified_on_device": "真机：充电期间无档位反复切换（修复前每数分钟切一次）；15:42 切「系统默认」系拔出充电器后的正常场景切换"
     },
     {
@@ -1593,7 +2164,7 @@
       "device": "haotian",
       "status": "已修待复测",
       "evidence": "用户反馈：现在背屏卡片点恢复默认依旧是变成黑色背景（bug-066 只改了文案，行为未修）",
-      "root_cause": "待定（三条候选并列，按代码判定）：①ControlReceiver 收到 bg 空串时 new RearConfig(...,null,null) 落到 bgColor=#000000 且 bgImagePath 空；②LookPage 把 rearCardBg 置 null 后 App 预览不再绘制默认动图；③引擎回落路径 /data/local/tmp/xj_rear_bg.gif 在设备上缺失或 App uid 不可读（service.sh 仅在文件不存在时铺设）",
+      "root_cause": "待定（三条候选并列，按代码判定）：①ControlReceiver 收到 bg 空串时 new RearConfig(...,null,null) 落到 bgColor=#000000 且 bgImagePath 空；②LookPage 把 rearCardBg 置 null 后 App 预览不再绘制默认动图；③引擎回落路径 [设备本地私有路径] 在设备上缺失或 App uid 不可读（service.sh 仅在文件不存在时铺设）",
       "fix_plan": "先定位实际断点再修：App 预览在 rearCardBg 为空时回落到默认动图副本；ControlReceiver 对空 bg 明确回落默认 gif 路径；引擎侧保证默认图存在且可读。禁止用「不改代码只改文案」结案",
       "affected": [
         "dist/HyperOS_XJ_New/service.sh:20",
@@ -1603,7 +2174,7 @@
         "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/BackgroundPicker.android.kt:54"
       ],
       "fixed_in": "3.1.18（328，未发布）",
-      "resolution": "根因：默认图与用户自选图共用 xj_rear_bg.gif，用户选图会覆盖默认图（选 PNG 时还会删掉 GIF 副本），恢复默认只能回到被覆盖的文件或空路径。修复：默认图独立为 /data/local/tmp/xj_rear_bg_default.gif 与 App 副本 files/xj_rear_bg_default.gif；service.sh 按 module versionCode 覆盖默认图且不碰用户图、未自选时清理旧同名残留；rear.sh 两处回落路径改 default；ControlReceiver 空 bg/无 extra 回落 default 路径（文件不存在才回黑）；LookPage 默认状态与恢复默认按钮即时回落 rearDefaultBgGifPreviewPath；BackgroundPicker 新增默认副本与补铺接口"
+      "resolution": "根因：默认图与用户自选图共用 xj_rear_bg.gif，用户选图会覆盖默认图（选 PNG 时还会删掉 GIF 副本），恢复默认只能回到被覆盖的文件或空路径。修复：默认图独立为 [设备本地私有路径] 与 App 副本 files/xj_rear_bg_default.gif；service.sh 按 module versionCode 覆盖默认图且不碰用户图、未自选时清理旧同名残留；rear.sh 两处回落路径改 default；ControlReceiver 空 bg/无 extra 回落 default 路径（文件不存在才回黑）；LookPage 默认状态与恢复默认按钮即时回落 rearDefaultBgGifPreviewPath；BackgroundPicker 新增默认副本与补铺接口"
     },
     {
       "id": "bug-071",
@@ -2380,11 +2951,16 @@
       "type": "feature",
       "version_seen": "3.1.47 (357)",
       "device": "haotian",
-      "status": "已修待复测",
-      "fixed_in": "3.1.47（357，未发布）",
-      "resolution": "失败文案改为「先开启代理（梯子）后点重试上传；实在传不出去再分享」；新增「重试上传」按钮（runKey 重跑生成+上传）与「分享给作者」并排，底部附完整文件路径便于在 AiCode 对话里点附件",
+      "status": "已修待复测；选图取消、草稿残留及重试覆盖问题已修，隔离回归通过，待 Android 构建与真机验证",
+      "fixed_in": "当前工作区（未发布）",
+      "root_cause": "选图取消和全部读取失败都返回空列表，UI误把取消当成选图失败并重置数量；图片保存先删除旧附件，后压缩新图，空选择会丢失旧附件；取消描述只关闭弹层，持久化描述和图片继续进入后续诊断包；重试按钮重新打包，可能更换包路径或附件，导致重试与分享目标不一致。",
+      "resolution": "选择器以null表示取消、空列表表示选择已提交但读取失败；图片先写临时目录，至少一张成功后再原子替换旧集合并在提交失败时恢复备份；取消反馈草稿清空描述与附件；成功生成包后清理本地草稿，同时保留本次上传描述；上传重试复用首次生成的同一包。新增7项诊断附件隔离回归通过；Android构建与真机验证未执行。",
       "affected": [
-        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/pages/AboutPage.kt"
+        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/pages/AboutPage.kt",
+        "ToolboxApp/app/src/commonMain/kotlin/com/hyperos/xj/runtime/ProblemImages.kt",
+        "ToolboxApp/app/src/androidMain/kotlin/com/hyperos/xj/runtime/ProblemImages.android.kt",
+        "ToolboxApp/app/src/desktopMain/kotlin/com/hyperos/xj/runtime/ProblemImages.desktop.kt",
+        "ToolboxApp/app/tests/diagnostic_attachments_test.py"
       ]
     },
     {

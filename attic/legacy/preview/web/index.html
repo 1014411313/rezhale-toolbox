@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#dbe7f2">
+<title>热炸了工具箱 · 网页界面设计预览</title>
+<style>
+:root{color-scheme:light;--ink:#15344d;--muted:#47647b;--accent:#265d87;--tint:#ffffff45;--line:#ffffff99;font-family:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-synthesis:none}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#dbe7f2}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176cab;outline-offset:3px}button{border:0}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button svg{flex-shrink:0}#wallpaper,#material{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#wallpaper{z-index:0;object-fit:fill}#material{z-index:1}main{position:relative;z-index:2;width:min(100%,580px);margin:auto;padding:20px 20px 118px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 2px 22px}.brand{font-size:12px;color:var(--muted);letter-spacing:.2px}h1{font-size:27px;letter-spacing:-1px;margin:5px 0 0;line-height:1.2;font-weight:650}.preview{font-size:10px;background:#fff7;border:1px solid #fff9;padding:7px 10px;border-radius:20px;white-space:nowrap}.page{display:none}.page.active{display:block}.glass{position:relative;border:1px solid var(--line);border-radius:28px;background:linear-gradient(125deg,#ffffff68,#ffffff20 70%,#ffffff40);box-shadow:inset 1px 1px 0 #fffd,inset -1px -1px 0 #ffffff70,0 10px 25px #294e7012;margin-bottom:14px;padding:22px}.glass.compact{padding:17px 20px;border-radius:22px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}h2{font-size:16px;letter-spacing:-.3px;margin:0;font-weight:620}h3{font-size:13px;margin:0;font-weight:600}p{font-size:12px;line-height:1.7;margin:7px 0 0;color:var(--muted)}.muted{font-size:11px;color:var(--muted)}.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:5px 8px;background:#ffffff68;border-radius:12px;white-space:nowrap}.badge.good{color:#166b51;background:#edfff2a3}.badge.good:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.badge.warn{color:#92502c;background:#fff1d8bd}.hero-top{display:flex;align-items:center;justify-content:space-between;gap:15px}.percent{font-size:82px;line-height:1.1;letter-spacing:-5px;font-weight:500;margin:7px 0 12px}.percent small{font-size:28px;margin-left:5px;letter-spacing:-1px}.battery{width:86px;height:45px;border:1.5px solid #244e6b90;border-radius:13px;padding:5px;position:relative;margin-right:4px}.battery:after{content:"";position:absolute;width:3px;height:13px;right:-5px;top:15px;background:#244e6b90;border-radius:0 2px 2px 0}.battery i{display:block;width:82%;height:100%;border-radius:7px;background:linear-gradient(110deg,#397f75bd,#a3e9baad);box-shadow:inset 0 1px #fff9}.battery svg{position:absolute;left:32px;top:11px;color:white;fill:white;stroke-width:0}.hero-status{font-size:13px;font-weight:550}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;margin:21px 0 0}.metrics dt{font-size:10px;color:var(--muted);margin-bottom:6px}.metrics dd{font-size:23px;font-weight:500;margin:0;letter-spacing:-.8px;white-space:nowrap}.metrics dd small{font-size:11px;margin-left:3px;font-weight:400;letter-spacing:0}.divider{height:1px;background:#19446519;margin:20px 0}.rail{height:4px;border-radius:4px;background:#19446519;margin:18px 0 0}.rail i{display:block;width:82%;height:100%;border-radius:4px;background:#397c78}.statline{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;padding:11px 0;border-bottom:1px solid #26496912}.statline:last-child{border-bottom:0}.statline span{color:var(--muted)}.statline strong{font-size:12px;font-weight:550;text-align:right}.link{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:11px;background:#ffffff70;border:1px solid #ffffff98;border-radius:14px;min-height:34px;padding:6px 11px}.link svg{width:13px;height:13px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick button{display:flex;align-items:center;gap:11px;text-align:left;min-height:68px;background:#ffffff59;border:1px solid #ffffffa0;border-radius:18px;padding:13px}.quick strong{display:block;font-size:12px;font-weight:600}.quick small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.section-name{font-size:12px;margin:20px 4px 11px;color:var(--muted)}.subnav{display:flex;background:#ffffff45;border:1px solid #fff7;border-radius:17px;padding:4px;margin-bottom:17px;gap:3px}.subnav button{flex:1;font-size:11px;padding:10px 5px;background:transparent;border-radius:13px}.subnav button.active{background:#fff9;box-shadow:0 2px 6px #3054780d}.subpage{display:none}.subpage.active{display:block}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:66px;border-bottom:1px solid #26496912}.setting-row:last-child{border-bottom:0}.setting-row p{font-size:10px;line-height:1.6;margin-top:4px}.switch{width:43px;height:26px;border-radius:18px;background:#63829a4d;padding:3px;flex-shrink:0}.switch:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #18374925}.switch[aria-checked=true]{background:#377487}.switch[aria-checked=true]:after{transform:translateX(17px)}.switch:disabled{opacity:.4;cursor:not-allowed}.big-value{font-size:44px;letter-spacing:-2px;line-height:1.3;margin:10px 0}.big-value small{font-size:14px;letter-spacing:0;margin-left:5px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.chips button{background:#ffffff62;border:1px solid #fff8;padding:9px 12px;border-radius:13px;font-size:11px;min-height:36px}.chips button[aria-pressed=true]{background:#254e6b;color:white;border-color:#254e6b}.primary{width:100%;border-radius:15px;background:#24526e;color:#fff;min-height:44px;padding:12px 16px;font-size:12px}.secondary{background:#ffffff80;color:var(--ink);border:1px solid #fff9}.danger{color:#9a493e;background:#fff2e5b0;border:1px solid #e8bcad90}.wide{width:100%}.note{font-size:10px;color:var(--muted);margin:10px 2px;line-height:1.7}.warning{padding:12px 14px;border-radius:14px;background:#fff1d49c;color:#805337;font-size:11px;line-height:1.7}.range{accent-color:#2e6d87;width:100%;height:5px;margin:15px 0;cursor:ew-resize}.range-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}details.glass{padding:0}details.glass>summary{list-style:none;cursor:pointer;padding:19px 21px;font-size:13px;font-weight:550;display:flex;justify-content:space-between;align-items:center}details.glass>summary:after{content:"＋";font-size:17px;color:var(--muted)}details.glass[open]>summary:after{content:"−"}.details-body{padding:0 21px 21px}select,input[type=number],input[type=text],input[type=time],textarea{background:#ffffff70;border:1px solid #fff9;border-radius:12px;padding:11px;font-size:12px;min-width:0;max-width:100%}select{width:100%}textarea{width:100%;min-height:100px;resize:vertical}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair label{font-size:10px;color:var(--muted);display:block}.pair input{width:100%;margin-top:7px}.route-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 0;background:transparent;border-bottom:1px solid #26496912;text-align:left;gap:12px}.route-row:last-child{border:0}.route-row>svg{width:15px;height:15px;color:var(--muted)}.route-row strong{font-size:13px;font-weight:550;display:block}.route-row small{font-size:10px;color:var(--muted);margin-top:5px;display:block}.scenario{display:flex;gap:12px;align-items:center;margin:18px 0}.scenario .symbol{width:36px;height:36px;border-radius:12px;background:#ffffff70;display:grid;place-items:center}.scenario div:nth-child(2){flex:1}.scenario strong{font-size:12px;font-weight:550;display:block}.scenario small{font-size:10px;color:var(--muted);display:block;margin-top:4px}.scenario select{width:107px;padding:8px;font-size:11px}.device-preview{aspect-ratio:976/596;position:relative;border:1px solid #ffffffb8;border-radius:24px;background:linear-gradient(120deg,#a8c7e2b0,#f2d9c6a0);overflow:hidden;display:grid;place-items:center;margin-bottom:16px}.device-preview .mini-time{font-size:46px;letter-spacing:-2px}.corner{position:absolute;font-size:11px}.tl{top:15px;left:15px}.tr{top:15px;right:15px}.bl{bottom:15px;left:15px}.br{bottom:15px;right:15px}.swatches{display:flex;gap:12px;margin:18px 0}.swatches button{width:28px;height:28px;border-radius:50%;border:3px solid #fff9;box-shadow:0 0 0 1px #1c4f791c}.swatches button.active{box-shadow:0 0 0 2px #255f80}.readonly{opacity:.55}.footer-note{text-align:center;font-size:10px;color:var(--muted);padding:12px 0}.bottom{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(420px,calc(100% - 32px));padding:7px;border-radius:26px;z-index:10;gap:3px;box-shadow:0 8px 30px #1b3c6c22;margin:0;background:#eef6ff70}.bottom button{flex:1;min-width:0;border-radius:20px;background:transparent;padding:9px 2px 7px;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:9px;color:#3c5b72}.bottom button[aria-current=page]{background:#ffffffb3;color:#194b70;box-shadow:0 2px 8px #2d507912}.bottom svg{width:21px;height:21px}dialog{border:1px solid #ffffffb0;border-radius:27px;padding:24px;background:#edf4f9f5;box-shadow:0 25px 80px #1b3c6b45;width:min(420px,calc(100% - 32px));max-height:80svh;color:var(--ink)}dialog::backdrop{background:#1b344850}dialog h2{font-size:18px}dialog p{margin:14px 0;white-space:pre-line}dialog .close{margin-top:16px}#toast{position:fixed;bottom:111px;left:50%;transform:translateX(-50%);background:#17394ded;color:white;border-radius:15px;padding:12px 17px;max-width:86%;width:max-content;z-index:30;font-size:11px;box-shadow:0 5px 20px #14314b30}#toast[hidden]{display:none}body[data-font=large]{font-size:110%}@media(min-width:760px){main{padding-top:36px}.glass{border-radius:30px;padding:26px}.percent{font-size:95px}.bottom{width:430px}}@media(max-width:360px){main{padding:16px 15px 110px}.glass{padding:19px}.percent{font-size:72px}.metrics dd{font-size:20px}.subnav button{font-size:10px}}
+.rear-teaser{position:relative;isolation:isolate;width:100%;aspect-ratio:976/596;overflow:hidden;border-radius:22px;color:white;border:1px solid #ffffff90;background:radial-gradient(ellipse at 80% 10%,#4a8094,transparent 60%),linear-gradient(135deg,#111e35,#213b55 55%,#0c4559);display:block;margin-bottom:12px}.rear-teaser .rear-safe{position:absolute;inset:0 auto 0 0;width:30.33%;background:#030c1bb0;border-right:1px dashed #ffffff20;z-index:2}.rear-number{position:absolute;left:30.33%;width:69.67%;top:35%;font:600 clamp(24px,7vw,40px) Georgia,serif;z-index:2;text-shadow:0 2px 12px #0009}.rear-number small{font-size:.7em}.rear-data{position:absolute;left:30.33%;width:69.67%;bottom:12%;font:10px Georgia,serif;z-index:2;white-space:nowrap}.rear-water{position:absolute;left:-10%;width:120%;height:85%;bottom:-3%;border-radius:45% 46% 0 0/7% 7% 0 0;background:linear-gradient(#c4eef327,#7dcbda20);border-top:1px solid #c8f8ffb0;z-index:1}.primary:not(.secondary):not(.danger),.switch[aria-checked=true]{background:var(--accent)}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}body[data-material=simple] .glass{background:#ecf3f8d9;backdrop-filter:blur(10px)}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8z"/></symbol><symbol id="i-scene" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4 2 2 0 0 1 1-4h2a3 3 0 0 0 3-3 9 9 0 0 0-9-7Z"/><path d="M7 9h.01M12 6h.01M17 9h.01M6 14h.01"/></symbol><symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-7 7l-4 6 4 4 6-6a6 6 0 0 0 7-7l-4 3-3-3 3-4Z"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Z"/><path d="M12 8v10"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="3"/><path d="M23 10v4M6 10v4M10 10v4M14 10v4"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M6 7h12l4 12h-5l-3-4h-4l-3 4H2zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/></symbol>
+</defs></svg>
+<img id="wallpaper" alt="" aria-hidden="true"><canvas id="material" aria-hidden="true"></canvas>
+<main>
+<header><div><div class="brand">热炸了工具箱</div><h1 id="heading">设备总览</h1></div><span class="preview">设计预览 · 示例数据</span></header>
+<section class="page active" id="home" aria-label="总览">
+<div class="glass"><div class="panel-head"><span class="badge good">设备在线</span><span class="muted">HyperOS · 3.1.94</span></div><div class="hero-top"><div><div class="muted">当前电量</div><div class="percent">82<small>%</small></div><div class="hero-status">正在充电 <span class="muted">PD PPS</span></div></div><div class="battery" aria-hidden="true"><i></i><svg><use href="#i-bolt"/></svg></div></div><div class="rail"><i></i></div><dl class="metrics"><div><dt>电池功率</dt><dd>28.6<small>W</small></dd></div><div><dt>电池温度</dt><dd>33.4<small>℃</small></dd></div><div><dt>健康度</dt><dd>98<small>%</small></dd></div></dl></div>
+<div class="glass compact"><div class="panel-head" style="margin-bottom:4px"><h2>正在生效</h2><button class="link" data-go="scenes">调整场景<svg><use href="#i-arrow"/></svg></button></div><div class="statline"><span>当前温控档位</span><strong>系统默认</strong></div><div class="statline"><span>功率模式</span><strong>自定义 40 W</strong></div><div class="statline"><span>旁路供电</span><strong>未生效</strong></div></div>
+<div class="quick"><button data-go="charge"><svg><use href="#i-bolt"/></svg><span><strong>充电管理</strong><small>功率与电池</small></span></button><button data-go="tools" data-sub="diagnostic"><svg><use href="#i-shield"/></svg><span><strong>问题诊断</strong><small>日志与反馈</small></span></button></div>
+<details class="glass" style="margin-top:14px"><summary>更多设备数据</summary><div class="details-body"><dl class="metrics"><div><dt>电压</dt><dd>4.18<small>V</small></dd></div><div><dt>电流</dt><dd>6.82<small>A</small></dd></div><div><dt>循环次数</dt><dd>146</dd></div><div><dt>剩余容量</dt><dd>4,100<small>mAh</small></dd></div><div><dt>满充容量</dt><dd>4,900<small>mAh</small></dd></div><div><dt>设计容量</dt><dd>5,000<small>mAh</small></dd></div></dl><div class="statline"><span>电池寿命 / 伪装次数</span><strong>98% / 未设置</strong></div></div></details>
+<details class="glass"><summary>温区温度与运行状态</summary><div class="details-body"><div class="statline"><span>电池 / 接口 / 充电口</span><strong>33.4 / 34.1 / 35.2 ℃</strong></div><div class="statline"><span>引擎守护 / 动态功率控制</span><strong>运行中 / 条件未满足</strong></div><div class="statline"><span>电池解容 / 云控屏蔽</span><strong>已开启 / 已开启</strong></div><div class="statline"><span>公版 PPS / 背屏</span><strong>当前不可用 / 已开启</strong></div></div></details>
+<details class="glass"><summary>设备与环境</summary><div class="details-body"><div class="statline"><span>型号 / 系统</span><strong>示例设备 / HyperOS</strong></div><div class="statline"><span>模块版本</span><strong>3.1.94</strong></div><div class="statline"><span>环境</span><strong>Root · 模块在线</strong></div><p>真实设备信息将由宿主读取，未知值显示“未读取”。</p></div></details>
+</section>
+<section class="page" id="charge" aria-label="充电">
+<div class="subnav" role="tablist" aria-label="充电分类"><button data-charge="power" class="active" role="tab" aria-selected="true">功率管理</button><button data-charge="battery" role="tab" aria-selected="false">电池管理</button></div>
+<div class="subpage active" id="power">
+<div class="glass"><div class="panel-head"><h2>充电功率</h2><span class="badge good">正在充电</span></div><div class="muted">电池侧实测</div><div class="big-value">28.6<small>W</small></div><dl class="metrics" style="margin-top:12px"><div><dt>电压</dt><dd>4.18<small>V</small></dd></div><div><dt>电流</dt><dd>6.82<small>A</small></dd></div><div><dt>温度</dt><dd>33.4<small>℃</small></dd></div></dl></div>
+<div class="glass"><div class="panel-head"><h2>功率上限</h2><span class="badge" id="power-label">自定义 40 W</span></div><div class="chips" id="power-mode"><button aria-pressed="true" data-mode="custom">自定义</button><button aria-pressed="false" data-mode="full">全速</button></div><input type="range" class="range" id="power-range" min="5" max="120" value="40" aria-label="功率上限"><div class="range-ends"><span>5 W</span><span>120 W</span></div><div class="chips" id="power-presets"><button data-watts="10">10 W</button><button data-watts="25">25 W</button><button data-watts="40" aria-pressed="true">40 W</button><button data-watts="67">67 W</button><button data-watts="90">90 W</button></div><p>上限不是实际功率。全速模式不设置固定瓦数上限，仍保留系统保护。</p><button class="primary" style="margin-top:17px" data-preview>应用设置</button></div>
+<div class="glass compact"><div class="panel-head" style="margin-bottom:4px"><h2>旁路供电</h2><span class="badge">未生效</span></div><div class="setting-row"><div><h3>手动旁路</h3><p>降低电池充电电流，不等同于断开电池</p></div><button class="switch" role="switch" aria-label="手动旁路" aria-checked="false"></button></div><button class="route-row" data-go="scenes" data-sub="bypass"><span><strong>自动旁路规则</strong><small>温度、电量与游戏联动</small></span><svg><use href="#i-arrow"/></svg></button></div>
+</div>
+<div class="subpage" id="battery">
+<div class="glass"><div class="panel-head"><h2>电池健康</h2><span class="badge">当前读数</span></div><div class="hero-top"><div><div class="big-value">98<small>%</small></div><div class="muted">健康度</div></div><div style="text-align:right"><div class="big-value" style="font-size:34px">146<small>次</small></div><div class="muted">循环次数</div></div></div><div class="divider"></div><div class="statline"><span>满充 / 设计容量</span><strong>4,900 / 5,000 mAh</strong></div><div class="statline"><span>电池寿命</span><strong>98%</strong></div></div>
+<div class="glass"><div class="panel-head" style="margin-bottom:0"><h2>电池管理</h2><span class="badge good">能力已识别</span></div><div class="setting-row"><div><h3>电池解容</h3><p>挂载 BAA，处理低电量锁容</p></div><button class="switch" role="switch" aria-label="电池解容" aria-checked="true"></button></div><div class="setting-row"><div><h3>云控屏蔽</h3><p>拦截云端下发与巡检隔离</p></div><button class="switch" role="switch" aria-label="云控屏蔽" aria-checked="true"></button></div><div class="setting-row"><div><h3>公版 PPS 解锁</h3><p>当前底层能力未确认，暂不可用</p></div><button class="switch" role="switch" aria-label="公版PPS解锁不可用" aria-checked="false" disabled></button></div><p>动态功率控制在全速与解容条件满足时自动运行。低电量锁容处理开启后，健康度可能不显示。</p></div>
+<details class="glass"><summary>循环次数伪装</summary><div class="details-body"><p>仅改变显示，不能作为真实电池健康依据。</p><input type="number" min="1" max="9999" placeholder="目标次数（1–9999）" aria-label="目标循环次数" class="wide" style="margin:12px 0"><div class="pair"><button class="primary" data-preview>应用</button><button class="primary secondary" data-preview>清除伪装</button></div></div></details>
+<button class="primary secondary" data-go="tools" data-sub="dtbo">前往 DTBO 高级工具</button>
+</div>
+</section>
+<section class="page" id="scenes" aria-label="场景">
+<div class="glass compact"><div class="setting-row" style="min-height:45px"><div><h3>场景引擎</h3><p>根据充电、屏幕与前台应用切换策略</p></div><button class="switch" role="switch" aria-label="场景引擎" aria-checked="true"></button></div></div>
+<div class="glass"><div class="panel-head"><h2>当前策略</h2><span class="badge good">亮屏充电</span></div><div class="scenario"><span class="symbol"><svg><use href="#i-temp"/></svg></span><div><strong>系统默认</strong><small>当前温控档位</small></div><button class="link" data-dialog="priority">生效规则</button></div><p>先看当前生效档位，再分别配置各场景。系统高温保护始终需要明确展示。</p></div>
+<div class="glass"><h2>温控场景</h2><div class="scenario"><span class="symbol"><svg><use href="#i-home"/></svg></span><div><strong>日常使用</strong><small>普通场景</small></div><select class="gear" aria-label="日常温控档位"></select></div><div class="scenario"><span class="symbol"><svg><use href="#i-bolt"/></svg></span><div><strong>亮屏充电</strong><small>充电场景已开启</small></div><select class="gear" aria-label="亮屏充电档位"></select></div><div class="scenario"><span class="symbol"><svg><use href="#i-shield"/></svg></span><div><strong>息屏充电</strong><small>充电且屏幕关闭</small></div><select class="gear" data-selected="level_1" aria-label="息屏充电档位"></select></div><button class="route-row" data-dialog="charge-scene"><span><strong>定时充电档位</strong><small>配置起止时段与时段档位</small></span><svg><use href="#i-arrow"/></svg></button></div>
+<details class="glass" id="game-settings"><summary>游戏场景与应用</summary><div class="details-body"><div class="setting-row"><div><h3>游戏场景</h3><p>按已选游戏识别前台应用</p></div><button class="switch" role="switch" aria-label="游戏场景" aria-checked="true"></button></div><select class="gear" data-selected="unlimited" aria-label="游戏温控档位" style="margin-top:12px"></select><button class="route-row" data-dialog="apps"><span><strong>游戏应用列表</strong><small>搜索选择应用或添加完整包名</small></span><svg><use href="#i-arrow"/></svg></button><label class="muted" for="fps">锁定刷新率，0 表示关闭</label><input id="fps" type="number" min="0" value="0" class="wide" style="margin-top:9px"><div class="setting-row"><div><h3>HyperOS 游戏三倍速</h3><p>按当前系统支持情况显示</p></div><button class="switch" role="switch" aria-label="游戏三倍速" aria-checked="false"></button></div></div></details>
+<details class="glass" id="bypass-settings"><summary>自动旁路规则</summary><div class="details-body"><p>规则集中管理，手动开关位于充电页。</p><div class="setting-row"><h3>游戏时启用旁路</h3><button class="switch" role="switch" aria-label="游戏时旁路" aria-checked="false"></button></div><div class="pair" style="margin-top:15px"><label>开启温度 / ℃<input type="number" value="0" aria-label="旁路开启温度"></label><label>回落温度 / ℃<input type="number" value="0" aria-label="旁路回落温度"></label></div><label class="muted" for="bypass-soc" style="display:block;margin-top:14px">电量达到此值时开启，0 为关闭</label><input id="bypass-soc" type="number" value="0" min="0" max="100" class="wide" style="margin-top:8px"><button class="primary" style="margin-top:14px" data-preview>应用旁路规则</button></div></details>
+<details class="glass"><summary>保护与当前版本能力</summary><div class="details-body"><p>高温自动降功率与回落恢复由现有底层处理。定时功率计划、解除系统高温停充、旧版充电温控联动当前不支持。</p><p>“定时充电档位”切换温控档位，与定时功率计划不同。</p></div></details>
+</section>
+<section class="page" id="appearance" aria-label="个性化">
+<div class="glass"><div class="panel-head"><h2>界面与材质</h2><span class="badge">清透</span></div><div class="muted">主题颜色</div><div class="swatches"><button class="active" style="background:#376784" data-color="#376784" aria-label="海蓝色"></button><button style="background:#487c69" data-color="#487c69" aria-label="松绿色"></button><button style="background:#84729a" data-color="#84729a" aria-label="浅紫色"></button><button style="background:#a6755c" data-color="#a6755c" aria-label="暖棕色"></button><input type="color" value="#376784" aria-label="自定义主题颜色" style="width:28px;height:28px;padding:0;border:0;background:transparent"></div><div class="chips" id="materials"><button aria-pressed="true" data-material="liquid">液态玻璃</button><button aria-pressed="false" data-material="simple">毛玻璃</button></div><div class="panel-head" style="margin:17px 0 0"><span class="muted">折射强度</span><span class="muted" id="glass-amount">适中</span></div><input class="range" type="range" id="glass-strength" min="0" max="150" value="80" aria-label="玻璃折射强度"><p>透明度、折射与可读性一起调节，静止时不持续刷新。</p></div>
+<div class="glass"><div class="panel-head"><h2>背屏卡片</h2><button class="switch" role="switch" aria-label="背屏卡片" aria-checked="true"></button></div><button class="rear-teaser" data-dialog="rear" aria-label="打开背屏预览编辑器"><span class="rear-safe"></span><span class="rear-number">ϟ 82<small>%</small></span><span class="rear-data">33.4℃　|　82%　|　4.18V　|　6.82A</span><span class="rear-water"></span></button><p>976 × 596 设计比例 · 最多四项底部数据</p><div id="rear-fields" hidden></div><button class="route-row" data-dialog="rear"><span><strong>编辑背屏与播放预览</strong><small>等比例预览、液面动效、显示项与背景</small></span><svg><use href="#i-arrow"/></svg></button><p>无背屏设备保留预览，并提示设备不支持；实际开关按能力禁用。</p></div>
+<div class="glass compact"><button class="route-row" data-dialog="backgrounds"><span><strong>背景与媒体</strong><small>图片、GIF、视频与背景模糊</small></span><svg><use href="#i-arrow"/></svg></button><button class="route-row" data-dialog="layout"><span><strong>字体、卡片与底栏</strong><small>字号、圆角、透明度与导航布局</small></span><svg><use href="#i-arrow"/></svg></button></div><button class="primary secondary" data-preview>恢复默认外观</button>
+</section>
+<section class="page" id="tools" aria-label="工具">
+<div class="glass"><div class="panel-head"><h2>诊断与反馈</h2><span class="badge">问题排查</span></div><p style="margin-bottom:16px">把问题描述、截图和日志放在一起。</p><button class="primary" data-dialog="diagnostic">生成反馈诊断包</button><button class="route-row" data-dialog="logs"><span><strong>运行日志</strong><small>查看输出与错误信息</small></span><svg><use href="#i-arrow"/></svg></button></div>
+<div class="glass compact"><button class="route-row" data-dialog="dtbo"><span><strong>DTBO 高级工具</strong><small>镜像库、下载、预检、刷入与恢复</small></span><span class="badge warn">高风险</span></button><button class="route-row" data-dialog="help"><span><strong>使用帮助</strong><small>档位、场景、能力与常见问题</small></span><svg><use href="#i-arrow"/></svg></button><button class="route-row" data-dialog="updates"><span><strong>版本与更新</strong><small>当前 3.1.94 · 在线检查暂不可用</small></span><svg><use href="#i-arrow"/></svg></button></div>
+<div class="glass compact"><button class="route-row" data-dialog="about"><span><strong>关于热炸了工具箱</strong><small>维护者、开源来源与社区</small></span><svg><use href="#i-arrow"/></svg></button><button class="route-row" data-dialog="capabilities"><span><strong>设备与权限状态</strong><small>Root、模块、背屏与功能能力</small></span><svg><use href="#i-arrow"/></svg></button><button class="route-row" data-dialog="uninstall"><span><strong style="color:#94493e">卸载与恢复说明</strong><small>了解还原流程，前往模块管理器</small></span><svg><use href="#i-arrow"/></svg></button></div>
+<details class="glass"><summary>规划说明</summary><div class="details-body"><p>原有配置备份 / JSON 恢复界面是占位内容，暂不作为已实现功能。当前不支持的控制集中说明，避免形成可点击但无效的开关。</p><p>本预览不连接 Root，不操作设备。正式接入仍需校验能力、参数、执行结果与危险操作确认。</p></div></details>
+</section>
+<div class="footer-note">页面与交互方案预览 · 不连接设备</div>
+</main>
+<nav class="bottom glass" aria-label="主导航"><button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg>总览</button><button data-go="charge"><svg><use href="#i-bolt"/></svg>充电</button><button data-go="scenes"><svg><use href="#i-scene"/></svg>场景</button><button data-go="appearance"><svg><use href="#i-look"/></svg>个性化</button><button data-go="tools"><svg><use href="#i-tools"/></svg>工具</button></nav>
+<dialog id="sheet" aria-labelledby="sheet-title"><h2 id="sheet-title"></h2><div id="sheet-body"></div><button class="primary secondary close" id="sheet-close">返回</button></dialog><div id="toast" hidden role="status"></div>
+<script>
+'use strict';
+const $=(selector,root=document)=>root.querySelector(selector);
+const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const pageNames={home:'设备总览',charge:'充电管理',scenes:'温控场景',appearance:'个性化设置',tools:'工具与支持'};
+let toastTimer;
+function toast(message){const node=$('#toast');node.textContent=message;node.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.hidden=true,2200)}
+function go(name,sub){if(!pageNames[name])return;$$('.page').forEach(page=>page.classList.toggle('active',page.id===name));$$('.bottom button').forEach(button=>button.setAttribute('aria-current',button.dataset.go===name?'page':'false'));$('#heading').textContent=pageNames[name];if(name==='charge'&&sub==='battery')showCharge('battery');if(name==='scenes'&&sub==='bypass')$('#bypass-settings').open=true;if(name==='scenes'&&sub==='game')$('#game-settings').open=true;window.scrollTo({top:0,behavior:'instant'});if(name==='tools'&&sub&&typeof window.openSecondary==='function')window.openSecondary(sub);scheduleGlass()}
+function showCharge(id){$$('[data-charge]').forEach(tab=>{const active=tab.dataset.charge===id;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active))});$$('#charge .subpage').forEach(page=>page.classList.toggle('active',page.id===id));scheduleGlass()}
+$$('.gear').forEach(select=>{const values=[['系统默认','default'],['无限制','unlimited'],['一档 · ≤30℃','level_1'],['二档 · ≤35℃','level_2'],['三档 · ≤40℃','level_3'],['四档 · ≤45℃','level_4'],['五档 · ≤50℃','level_5']];for(const [label,value] of values){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option)}select.value=select.dataset.selected||'default'});
+$$('[data-go]').forEach(button=>button.addEventListener('click',()=>go(button.dataset.go,button.dataset.sub)));
+$$('[data-charge]').forEach(button=>button.addEventListener('click',()=>showCharge(button.dataset.charge)));
+$$('[role=switch]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;const next=button.getAttribute('aria-checked')!=='true';button.setAttribute('aria-checked',String(next));toast('交互预览：实际设备控制尚未接入')}));
+$$('[data-preview]').forEach(button=>button.addEventListener('click',()=>toast('这是设计预览，未连接设备')));
+$$('#power-presets button').forEach(button=>button.addEventListener('click',()=>{const input=$('#power-range');input.value=button.dataset.watts;$$('#power-mode button').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.mode==='custom')));$$('#power-presets button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));$('#power-label').textContent=`自定义 ${input.value} W`}));
+$$('#power-mode button').forEach(button=>button.addEventListener('click',()=>{const full=button.dataset.mode==='full';$$('#power-mode button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));$$('#power-presets button').forEach(item=>item.setAttribute('aria-pressed','false'));$('#power-label').textContent=full?'全速':`自定义 ${$('#power-range').value} W`;toast('全速模式仍保留系统保护')}));
+$('#power-range').addEventListener('input',event=>{$('#power-label').textContent=`自定义 ${event.target.value} W`;$$('#power-mode button').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.mode==='custom')));$$('#power-presets button').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.watts===event.target.value)))});
+function updateRearCorners(){const selected=$$('#rear-fields button[aria-pressed=true]').map(button=>button.dataset.label);$$('.corner').forEach((item,index)=>item.textContent=selected[index]||'')}
+const rearLabels=['温度','电量','电压','电流','功率','状态','设计容量','满充容量','健康度','循环','伪装','协议','剩余容量','电池寿命'];const fields=$('#rear-fields');rearLabels.forEach((label,index)=>{const button=document.createElement('button');button.dataset.label=label;button.setAttribute('aria-pressed',String(index<4));button.textContent=label;button.addEventListener('click',()=>{const selected=button.getAttribute('aria-pressed')==='true';if(!selected&&$$('#rear-fields [aria-pressed=true]').length>=4){toast('背屏最多显示四项');return}button.setAttribute('aria-pressed',String(!selected));updateRearCorners()});fields.append(button)});
+$$('[data-color]').forEach(button=>button.addEventListener('click',()=>{$$('[data-color]').forEach(item=>item.classList.toggle('active',item===button));document.documentElement.style.setProperty('--accent',button.dataset.color);toast('主题色预览已更新')}));
+$('input[type=color]').addEventListener('input',event=>{document.documentElement.style.setProperty('--accent',event.target.value);scheduleGlass()});
+$$('#materials button').forEach(button=>button.addEventListener('click',()=>{$$('#materials button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));document.body.dataset.material=button.dataset.material;scheduleGlass();toast(button.dataset.material==='liquid'?'液态玻璃预览':'毛玻璃预览')}));
+$('#glass-strength').addEventListener('input',event=>{$('#glass-amount').textContent=event.target.value==='0'?'无折射':Number(event.target.value)<60?'轻微':Number(event.target.value)<110?'适中':'明显';scheduleGlass()});
+const dialogs={
+'priority':['场景生效顺序','只显示真实 K5 生效逻辑：先判断模块与总开关，再处理旁路，之后选择温控场景。充电温控场景优先级为：游戏、息屏、时段、亮屏；不充电时用默认档位。高温守卫另按当前引擎规则兜底。'],
+'charge-scene':['定时充电档位','亮屏充电场景配置里包含起止小时与时段档位。时段可以跨零点；时段优先于亮屏档位。它切换温控档位，不是定时功率计划。此处仅展示编辑布局。'],
+'apps':['游戏应用列表','正式页面由原生宿主读取已安装应用并提供搜索和多选；网页脚本不应自行读取系统包列表。可手动添加完整包名，按精确包名匹配。预览没有系统应用访问权限。'],
+'rear':['背屏卡片设置','背屏设置通过跨进程配置传给 LSP 背屏进程；可选择最多四个显示项、三种字号、图片背景或恢复默认。无背屏设备仍可预览，但真实功能需按机型能力判断。'],
+'diagnostic':['生成反馈诊断包','真实流程：填写现象和复现步骤，可添加最多四张问题截图；宿主打包日志后尝试自动上传，失败时可重试或通过系统分享发送。Root 命令、图片选择、上传和系统分享应由受控原生桥完成。当前只是流程预览，不产生诊断数据。'],
+'logs':['运行日志','只读展示模块日志；访问受 Root 授权和日志脱敏约束。可以按严重级别筛选并复制选中内容。当前没有读取真实设备。'],
+'dtbo':['DTBO 高级工具','DTBO 刷写会修改系统分区。真实界面需先显示机型、系统范围、活动槽、目标分区、镜像大小与校验信息；OS 范围未知需单独确认。之后执行预检和对象快照检查，刷前备份当前分区，最后再进行逐次确认。恢复备份同样要选择明确对象并再次预检、确认。不得自动刷写或自动重启。当前页面只展示信息架构，不执行任何设备操作。'],
+'help':['帮助与常见问题','帮助按实际支持能力生成；隐藏当前版本不支持功能的操作入口。温控七档、游戏精确匹配、旁路边界、电池能力和 DTBO 风险分别说明。帮助以当前引擎行为为准，不能和控件配置不一致。'],
+'updates':['版本与更新','显示当前版本、更新日志和可用更新源。联网检查应由宿主执行并返回结果；网页端不持有更新密钥。'],
+'about':['关于工具箱','展示维护者、第三方来源、许可与社区链接。外链通过宿主安全打开；密钥和服务端凭据不放进网页。'],
+'capabilities':['设备与权限状态','显示 Root 授权、模块在线、设备型号、系统版本、背屏支持、电池控制能力和 FreePPS 能力。未知值应明确显示未知，不把不可用能力画成已开启。'],
+'uninstall':['卸载与恢复说明','App 只说明恢复过程，并引导用户进入 Root 管理器卸载模块。实际恢复由模块自己的卸载流程完成，不能让网页直接删除模块文件或跳过恢复。']};
+function escapeText(value){return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+$('#sheet-close').addEventListener('click',()=>$('#sheet').close());$('#sheet').addEventListener('click',event=>{if(event.target===$('#sheet'))$('#sheet').close()});
+const wallpaperSVG=`<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1100" viewBox="0 0 1440 1100" preserveAspectRatio="none"><defs><linearGradient id="base" x2=".8" y2="1"><stop stop-color="#eaf1f8"/><stop offset=".6" stop-color="#cbdde9"/><stop offset="1" stop-color="#e9e1e7"/></linearGradient><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2732ac"/><stop offset=".4" stop-color="#4c9dd5"/><stop offset="1" stop-color="#b5d9e7"/></linearGradient><linearGradient id="warm" x2=".8" y2="1"><stop stop-color="#fff0d4"/><stop offset=".5" stop-color="#f1ae91"/><stop offset="1" stop-color="#bd91b5"/></linearGradient><pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" fill="none" stroke="#173d76" stroke-opacity=".16"/></pattern></defs><path fill="url(#base)" d="M0 0h1440v1100H0z"/><path d="M-160 760C90 100 400 140 700 540S1210 1040 1610 210" fill="none" stroke="url(#blue)" stroke-width="360"/><path d="M-120 890C220 380 470 480 730 680S1220 940 1570 420" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="42"/><path d="M240-150C1080 30 600 460 1100 600s490 420 260 670" fill="none" stroke="url(#warm)" stroke-width="150"/><path fill="url(#grid)" d="M0 0h1440v1100H0z"/><g fill="none" stroke="#fff" stroke-opacity=".68"><circle cx="1100" cy="400" r="255"/><circle cx="1100" cy="400" r="280"/><path d="M0 530h1440M0 560h1440" stroke-width="2"/></g><text x="-12" y="930" fill="#fff" fill-opacity=".25" font-family="Arial" font-size="230" font-weight="700" letter-spacing="-16">ENERGY</text></svg>`;
+const sceneURL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wallpaperSVG);const wallpaper=$('#wallpaper');wallpaper.src=sceneURL;
+const canvas=$('#material');const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});let renderer=null,raf=0,textureReady=false;
+if(gl){try{const shader=(type,source)=>{const item=gl.createShader(type);gl.shaderSource(item,source);gl.compileShader(item);if(!gl.getShaderParameter(item,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(item)+' | '+source);return item};const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}'));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D tex;uniform vec2 viewport,origin,size;uniform float radius,strength,ratio;void main(){vec2 pos=gl_FragCoord.xy/ratio;vec2 local=pos-origin;vec2 p=local-size*0.5;vec2 q=abs(p)-(size*0.5-radius);vec2 outer=max(q,0.0);float len=length(outer);float d=radius-len-min(max(q.x,q.y),0.0);if(d<0.0)discard;vec2 n=len>0.0?outer/len*sign(p):(q.x>q.y?vec2(sign(p.x),0.0):vec2(0.0,sign(p.y)));float t=clamp(1.0-d/30.0,0.0,1.0);float slope=pow(t,3.0)/pow(max(0.0001,1.0-pow(t,4.0)),0.75);float a=atan(slope),b=asin(sin(a)/1.5);vec2 bend=-n*min(58.0,tan(a-b)*43.5)*strength*(d<30.0?1.0:0.0);vec2 uv=vec2((origin.x+local.x+bend.x)/viewport.x,(origin.y+local.y+bend.y)/viewport.y);gl_FragColor=texture2D(tex,uv);}`));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);renderer={program,u:Object.fromEntries(['viewport','origin','size','radius','strength','ratio'].map(key=>[key,gl.getUniformLocation(program,key)]))};const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(gl.getUniformLocation(program,'tex'),0);const uploadTexture=()=>{if(!gl)return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,wallpaper);textureReady=true;scheduleGlass()};wallpaper.addEventListener('load',uploadTexture);if(wallpaper.complete&&wallpaper.naturalWidth)uploadTexture()}catch(error){renderer=null;console.error('玻璃渲染初始化失败',String(error))}}
+function scheduleGlass(){if(!raf&&!document.hidden)raf=requestAnimationFrame(drawGlass)}
+function drawGlass(){raf=0;if(!gl||!renderer)return;const ratio=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight,cw=Math.ceil(w*ratio),ch=Math.ceil(h*ratio);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}gl.viewport(0,0,cw,ch);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!textureReady||document.body.dataset.material==='simple')return;gl.useProgram(renderer.program);gl.uniform2f(renderer.u.viewport,w,h);gl.uniform1f(renderer.u.ratio,ratio);gl.uniform1f(renderer.u.strength,Number($('#glass-strength').value)/100);for(const card of $$('.glass')){if(!card.getClientRects().length)continue;const r=card.getBoundingClientRect();if(r.bottom<=0||r.top>=h||r.right<=0||r.left>=w)continue;const x=r.left,y=h-r.bottom;gl.enable(gl.SCISSOR_TEST);const sx=Math.max(0,Math.floor(x*ratio)),sy=Math.max(0,Math.floor(y*ratio));gl.scissor(sx,sy,Math.max(0,Math.min(cw,Math.ceil(r.right*ratio))-sx),Math.max(0,Math.min(ch,Math.ceil((h-r.top)*ratio))-sy));gl.uniform2f(renderer.u.origin,x,y);gl.uniform2f(renderer.u.size,r.width,r.height);gl.uniform1f(renderer.u.radius,parseFloat(getComputedStyle(card).borderTopLeftRadius)||22);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+new ResizeObserver(()=>scheduleGlass()).observe(document.body);window.addEventListener('resize',scheduleGlass);window.addEventListener('scroll',scheduleGlass,{passive:true});document.addEventListener('click',event=>{if(event.target.closest('summary')||event.target.closest('[data-go]')||event.target.closest('[data-charge]')||event.target.closest('details'))scheduleGlass()});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else scheduleGlass()});
+if(!gl){canvas.hidden=true;$$('.glass').forEach(card=>card.style.background='linear-gradient(125deg,#ffffff85,#ffffff52)')}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.style.scrollBehavior='auto';scheduleGlass();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const mounts = new WeakMap();
+  const W = 976, H = 596, SAFE = 296;
+  const fields = [
+    ['temp', '温度', '33.4 ℃'], ['soc', '电量', '82 %'], ['volt', '电压', '4.18 V'],
+    ['current', '电流', '6.82 A'], ['power', '功率', '28.6 W'], ['status', '状态', '正在充电'],
+    ['design', '设计容量', '5,000 mAh'], ['full', '满充容量', '4,900 mAh'],
+    ['health', '健康度', '98 %'], ['cycles', '循环', '146 次'], ['spoof', '伪装', '未设置'],
+    ['protocol', '协议', 'PD PPS'], ['remaining', '剩余容量', '4,100 mAh'], ['life', '电池寿命', '98 %']
+  ];
+  window.mountRearPreview = function (host) {
+    if (!(host instanceof Element)) throw new TypeError('背屏预览需要一个挂载元素');
+    mounts.get(host)?.();
+    const wrapper = document.createElement('div');
+    host.replaceChildren(wrapper);
+    const root = wrapper.attachShadow({mode: 'open'});
+    root.innerHTML = `
+      <style>
+        :host{display:block;color:#15344d;font:13px/1.6 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
+        *{box-sizing:border-box}button,input{font:inherit;color:inherit}button{cursor:pointer}
+        button:focus-visible,input:focus-visible{outline:3px solid #176cab;outline-offset:3px}
+        button{border:1px solid #ffffffc9;background:#ffffff75;border-radius:13px;padding:8px 13px;min-height:38px}
+        button:hover:not(:disabled){background:#fff}button:disabled{opacity:.4;cursor:not-allowed}
+        button[aria-pressed=true]{color:#fff;background:#24526e;border-color:#24526e}
+        h2{font-size:16px;font-weight:620;margin:0}p{margin:7px 0 0;font-size:11px;color:#47647b}
+        .card{padding:20px;border:1px solid #ffffffb8;border-radius:25px;background:linear-gradient(125deg,#ffffff80,#ffffff36);margin-bottom:14px}
+        .hero{padding:19px 15px 15px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+        .tag{font-size:10px;background:#fff8;padding:4px 9px;border-radius:12px;white-space:nowrap}
+        .screen{box-sizing:content-box;position:relative;border:7px solid #080e17;border-radius:28px;overflow:hidden;background:#071626;box-shadow:0 14px 24px #14334c24,inset 0 0 0 1px #ffffff30;aspect-ratio:976 / 596}
+        canvas{width:100%;height:100%;display:block}.caption{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#47647b;margin:11px 2px 0;flex-wrap:wrap}
+        .toolbar,.chips{display:flex;flex-wrap:wrap;gap:7px}.toolbar{margin-top:15px;align-items:center}
+        .toolbar button{font-size:11px}.play{margin-right:auto;min-width:96px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 9px}
+        .line strong{font-size:12px;font-weight:550}.value{font-variant-numeric:tabular-nums;font-size:20px;letter-spacing:-.5px}
+        .value small{font-size:11px;margin-left:3px}.chips button{font-size:11px;flex:1 0 auto}
+        .presets button{min-width:44px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px}
+        .fields button{font-size:11px;padding:8px 4px;min-width:0}.fields button[aria-pressed=true]:before{content:'✓ ';font-size:10px}
+        input[type=range]{width:100%;accent-color:#2d718a;margin:9px 0 5px;cursor:ew-resize;min-height:24px}
+        .ends{display:flex;justify-content:space-between;font-size:10px;color:#47647b}.toggle{display:flex;gap:8px;align-items:center;font-size:11px;cursor:pointer}
+        input[type=checkbox]{accent-color:#24526e;width:16px;height:16px;margin:0}.background{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+        .background button{font-size:11px}.filename{font-size:11px;margin-top:10px;overflow-wrap:anywhere;color:#47647b}
+        .file{display:none}.hint{font-size:10px;margin-top:12px}.empty{margin-top:10px;color:#805337}
+        .apply{width:100%;min-height:45px;background:#24526e;color:white;border-color:#24526e;font-size:12px}
+        .apply:hover:not(:disabled){background:#1b435c}.notice{min-height:36px;margin:10px 2px 0;font-size:11px;color:#365d74}
+        [hidden]{display:none!important}@media(max-width:360px){.card{padding:16px}.hero{padding:14px 10px}.screen{border-width:5px;border-radius:22px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      </style>
+      <section class="card hero" aria-label="背屏效果预览">
+        <div class="heading"><h2>水光背屏</h2><span class="tag">本地预览 · 示例数据</span></div>
+        <div class="screen"><canvas width="976" height="596" role="img" aria-label="背屏示例"></canvas></div>
+        <div class="caption"><span>设计比例 976 : 596</span><span>左 296 参考区 / 右 680 内容区</span></div>
+        <div class="toolbar"><button class="play" data-action="play" aria-pressed="false">暂停动效</button><label class="toggle"><input type="checkbox" data-action="occlusion" checked>显示遮挡参考</label></div>
+        <p class="hint">按原设计比例缩放，非多机型实际分辨率；左侧只标安全区，不代表摄像头尺寸。</p>
+        <p class="hint" data-runtime></p>
+      </section>
+      <section class="card" aria-label="模拟电量与充电状态">
+        <div class="heading"><h2>模拟电量</h2><span class="value"><output data-soc>82</output><small>%</small></span></div>
+        <input type="range" min="0" max="100" step="1" value="82" aria-label="模拟电量" data-action="soc">
+        <div class="ends"><span>液面随电量变化</span><span>0–100%</span></div>
+        <div class="chips presets" style="margin-top:12px">${[0,20,50,82,100].map(n => `<button data-action="preset" data-value="${n}" aria-pressed="${n === 82}">${n}%</button>`).join('')}</div>
+        <div class="chips" style="margin-top:14px"><button data-action="charge" data-value="true" aria-pressed="true">充电示例</button><button data-action="charge" data-value="false" aria-pressed="false">放电示例</button></div>
+      </section>
+      <section class="card" aria-label="背屏文字设置">
+        <div class="heading"><h2>底部数据</h2><span class="tag" data-count>已选 4 / 4</span></div>
+        <p>仅在右侧底部横排显示，最多四项。</p>
+        <div class="fields">${fields.map(([id, name], i) => `<button data-action="field" data-value="${id}" aria-pressed="${i < 4}">${name}</button>`).join('')}</div>
+        <p class="empty" data-empty hidden>未选择数据，背屏仅显示中央电量。</p>
+        <div class="line"><strong>文字大小</strong><span class="tag">相对原设计</span></div>
+        <div class="chips">${[[.85,'小 · 0.85×'],[1,'标准 · 1×'],[1.2,'大 · 1.2×']].map(([n, label]) => `<button data-action="size" data-value="${n}" aria-pressed="${n === 1}">${label}</button>`).join('')}</div>
+      </section>
+      <section class="card" aria-label="背屏背景设置">
+        <h2>水下背景</h2><p>默认使用自绘深海光带，也可选择本地图片。</p>
+        <div class="background"><button data-action="choose">选择背景</button><button data-action="reset" disabled>恢复默认</button></div>
+        <input class="file" type="file" accept="image/*" aria-label="选择本地背屏背景">
+        <div class="filename" data-background>深海光带 · 默认背景</div>
+        <p class="hint">图片仅留在本页；GIF 按静态画面预览，不承诺动态折射。</p>
+      </section>
+      <button class="apply" data-action="apply">应用到背屏</button>
+      <div class="notice" role="status" aria-live="polite" data-notice>预览未连接设备，所有数值均为示例。</div>`;
+    const $ = selector => root.querySelector(selector);
+    const $$ = selector => [...root.querySelectorAll(selector)];
+    $$('button').forEach(button => { button.type = 'button'; });
+    const canvas = $('canvas'), ctx = canvas.getContext('2d', {alpha: false});
+    const base = document.createElement('canvas');
+    base.width = W; base.height = H;
+    const bg = base.getContext('2d', {alpha: false});
+    const controller = new AbortController(), signal = controller.signal;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let playing = !motion.matches, visible = false, disposed = false, raf = 0, last = 0, phase = 0;
+    let soc = 82, level = 82, startLevel = 82, tween = 700, charging = true, size = 1, occlusion = true;
+    let selected = ['temp', 'soc', 'volt', 'current'], image = null, objectURL = '', loadId = 0;
+    const bubbles = [[93, .14, 5, 17], [268, .7, 8, 21], [425, .42, 4, 26], [581, .88, 7, 19], [762, .23, 5, 24], [892, .6, 9, 16]];
+    const notice = text => { $('[data-notice]').textContent = text; };
+    function defaultBackground() {
+      const gradient = bg.createLinearGradient(0, 0, W, H);
+      gradient.addColorStop(0, '#061321'); gradient.addColorStop(.5, '#15384f'); gradient.addColorStop(1, '#071623');
+      bg.fillStyle = gradient; bg.fillRect(0, 0, W, H);
+      const glow = bg.createRadialGradient(765, 110, 0, 765, 110, 650);
+      glow.addColorStop(0, '#65928a99'); glow.addColorStop(.45, '#37728544'); glow.addColorStop(1, '#10213700');
+      bg.fillStyle = glow; bg.fillRect(0, 0, W, H);
+      for (let i = 0; i < 5; i++) {
+        bg.beginPath(); bg.moveTo(-180, 360 + i * 32);
+        bg.bezierCurveTo(270, 60 + i * 45, 670, 760 - i * 47, 1110, 120 + i * 35);
+        bg.strokeStyle = ['#88c4bd24','#80d1cd1d','#aecfcf19','#b6ded312','#6cacc51f'][i];
+        bg.lineWidth = 35 - i * 4; bg.stroke();
+      }
+    }
+    function surface(y, amplitude, t) {
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W + 12; x += 12) {
+        const wave = Math.sin(x / W * Math.PI * 3 + t) * .7 + Math.sin(x / W * Math.PI * 5 - t) * .3;
+        ctx.lineTo(x, y + wave * amplitude);
+      }
+      ctx.lineTo(W, H); ctx.closePath();
+    }
+    function render() {
+      if (disposed || !ctx || !bg || !wrapper.isConnected) return;
+      const y = H * (1 - level / 100), amplitude = Math.min(8, y, H - y), t = phase / 1333 * Math.PI * 2;
+      ctx.drawImage(base, 0, 0);
+      ctx.fillStyle = '#020b182b'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); surface(y, amplitude, t); ctx.clip();
+      for (let row = Math.max(0, Math.floor(y - amplitude)); row < H; row += 4) {
+        const depth = Math.max(0, (row - y) / H);
+        const shift = Math.sin(row / 47 + t) * 24 * Math.min(1, depth * 5);
+        ctx.drawImage(base, 0, row, W, Math.min(4, H - row), shift - 25, row, W + 50, Math.min(4, H - row));
+      }
+      const water = ctx.createLinearGradient(0, y, 0, H);
+      water.addColorStop(0, '#b1ece72c'); water.addColorStop(.28, '#48b4bd26'); water.addColorStop(1, '#0b344e8a');
+      ctx.fillStyle = water; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#dbfff62c'; ctx.lineWidth = 1.3;
+      for (const [x, seed, radius, speed] of bubbles) {
+        const by = H + 16 - ((phase / 1000 * speed + seed * H) % (H + 70));
+        ctx.beginPath(); ctx.arc(x + Math.sin(t * .3 + seed * 9) * 5, by, radius, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.strokeStyle = '#bdfff410'; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.ellipse(520 + i * 135, 430 + Math.sin(t * .25 + i) * 16, 130, 18, -.3, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+      if (level > 0 && level < 100) {
+        ctx.save(); surface(y, amplitude, t); ctx.strokeStyle = '#e3fff6a3'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+      }
+      const shade = ctx.createLinearGradient(0, 415, 0, H);
+      shade.addColorStop(0, '#030c1600'); shade.addColorStop(1, '#030c16d9');
+      ctx.fillStyle = shade; ctx.fillRect(SAFE, 415, W - SAFE, H - 415);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#f2ffff'; ctx.shadowColor = '#001827'; ctx.shadowBlur = 16;
+      if (charging) {
+        ctx.save(); ctx.translate(636, 171); ctx.scale(size, size);
+        ctx.beginPath(); ctx.moveTo(5, -29); ctx.lineTo(-19, 5); ctx.lineTo(-2, 5);
+        ctx.lineTo(-7, 29); ctx.lineTo(21, -7); ctx.lineTo(3, -7); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      ctx.font = `${104 * size}px Georgia, "Times New Roman", serif`;
+      ctx.fillText(`${soc}%`, 636, 320);
+      ctx.shadowBlur = 4; ctx.font = '19px "PingFang SC", sans-serif'; ctx.fillStyle = '#d7efef';
+      ctx.fillText(charging ? '充电示例' : '放电示例', 636, 366);
+      const width = 632 / Math.max(1, selected.length);
+      selected.forEach((id, index) => {
+        const item = fields.find(field => field[0] === id);
+        const value = id === 'soc' ? `${soc} %` : id === 'status' ? (charging ? '正在充电' : '正在放电') : id === 'current' && !charging ? '−1.24 A' : id === 'power' && !charging ? '−5.2 W' : item[2];
+        const x = 320 + width * (index + .5);
+        ctx.font = `${16 * size}px "PingFang SC", sans-serif`; ctx.fillStyle = '#c2dddd'; ctx.fillText(item[1], x, 511);
+        let fontSize = 27 * size;
+        ctx.font = `${fontSize}px "Helvetica Neue", "PingFang SC", sans-serif`;
+        if (ctx.measureText(value).width > width - 12) fontSize *= (width - 12) / ctx.measureText(value).width;
+        ctx.font = `${fontSize}px "Helvetica Neue", "PingFang SC", sans-serif`; ctx.fillStyle = '#f3ffff'; ctx.fillText(value, x, 550);
+      });
+      ctx.shadowBlur = 0;
+      if (occlusion) {
+        ctx.fillStyle = '#030810b8'; ctx.fillRect(0, 0, SAFE, H);
+        ctx.strokeStyle = '#c3e4ed4d'; ctx.setLineDash([7, 8]); ctx.beginPath(); ctx.moveTo(SAFE, 0); ctx.lineTo(SAFE, H); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#c4d7e1'; ctx.font = '22px "PingFang SC", sans-serif'; ctx.fillText('遮挡参考区', 148, 281);
+        ctx.fillStyle = '#90a9ba'; ctx.font = '17px "PingFang SC", sans-serif'; ctx.fillText('非摄像头尺寸', 148, 314);
+      }
+    }
+    function canRun() { return !disposed && ctx && bg && playing && visible && !document.hidden && wrapper.isConnected; }
+    function tick(time) {
+      raf = 0;
+      if (!canRun()) return;
+      if (!last) last = time;
+      const elapsed = time - last;
+      if (elapsed >= 1000 / 30) {
+        const delta = elapsed; last = time;
+        phase += delta; tween = Math.min(700, tween + delta);
+        const p = tween / 700; level = startLevel + (soc - startLevel) * (1 - (1 - p) ** 3);
+        render();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function sync() {
+      if (disposed) return;
+      cancelAnimationFrame(raf); raf = 0; last = 0;
+      render();
+      $('.play').textContent = playing ? '暂停动效' : '播放动效';
+      $('.play').setAttribute('aria-pressed', String(playing));
+      $('[data-runtime]').textContent = !ctx || !bg ? '当前环境不支持画布，请使用支持 Canvas 的浏览器。' : document.hidden || !visible ? '画面不可见，动效已挂起。' : playing ? '本地动效播放中 · 最高 30 帧/秒' : motion.matches ? '已暂停 · 系统偏好减少动态效果' : '已暂停 · 可继续调整预览';
+      if (canRun()) raf = requestAnimationFrame(tick);
+    }
+    function setSoc(value) {
+      soc = Math.max(0, Math.min(100, Number(value) || 0)); startLevel = level; tween = 0;
+      if (!playing || motion.matches || !visible || document.hidden) { level = soc; tween = 700; }
+      $('[data-soc]').textContent = soc; $('[data-action=soc]').value = soc;
+      $$('[data-action=preset]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.value) === soc)));
+      canvas.setAttribute('aria-label', `背屏示例，电量 ${soc}%，${charging ? '充电' : '放电'}，底部 ${selected.length} 项数据，左侧 296 设计像素为参考安全区`);
+      sync();
+    }
+    function releaseImage() {
+      loadId++;
+      if (image) { image.onload = image.onerror = null; image.src = ''; image = null; }
+      if (objectURL) { URL.revokeObjectURL(objectURL); objectURL = ''; }
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || button.disabled) return;
+      const {action, value} = button.dataset;
+      if (action === 'play') { playing = !playing; if (!playing) { level = soc; tween = 700; } }
+      if (action === 'preset') { setSoc(value); return; }
+      if (action === 'charge') { charging = value === 'true'; $$('[data-action=charge]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); }
+      if (action === 'size') { size = Number(value); $$('[data-action=size]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); }
+      if (action === 'field') {
+        if (!selected.includes(value) && selected.length >= 4) return;
+        selected = selected.includes(value) ? selected.filter(id => id !== value) : [...selected, value];
+        $$('[data-action=field]').forEach(b => { const active = selected.includes(b.dataset.value); b.setAttribute('aria-pressed', String(active)); b.disabled = !active && selected.length >= 4; });
+        $('[data-count]').textContent = `已选 ${selected.length} / 4`; $('[data-empty]').hidden = !!selected.length;
+      }
+      if (action === 'choose') { $('.file').click(); return; }
+      if (action === 'reset') {
+        releaseImage(); defaultBackground(); $('.file').value = ''; button.disabled = true;
+        $('[data-background]').textContent = '深海光带 · 默认背景'; notice('已恢复默认背景。');
+      }
+      if (action === 'apply') notice('仅更新本地预览，未写入背屏设备。');
+      setSoc(soc);
+    }, {signal});
+    root.addEventListener('input', event => {
+      if (event.target.dataset.action === 'soc') setSoc(event.target.value);
+      if (event.target.dataset.action === 'occlusion') { occlusion = event.target.checked; sync(); }
+    }, {signal});
+    $('.file').addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/') || file.size > 32 * 1024 * 1024) { notice('请选择不超过 32 MB 的本地图片。'); event.target.value = ''; return; }
+      releaseImage(); const id = loadId;
+      notice('正在读取本地背景…'); $('[data-action=reset]').disabled = false;
+      objectURL = URL.createObjectURL(file); image = new Image();
+      image.onload = () => {
+        if (disposed || id !== loadId) return;
+        const ratio = Math.max(W / image.naturalWidth, H / image.naturalHeight);
+        defaultBackground();
+        bg.drawImage(image, (W - image.naturalWidth * ratio) / 2, (H - image.naturalHeight * ratio) / 2, image.naturalWidth * ratio, image.naturalHeight * ratio);
+        releaseImage(); $('[data-background]').textContent = file.name;
+        notice(file.type === 'image/gif' ? '已载入 GIF 静态画面，仅供本地预览。' : '已载入本地背景，仅供本页预览。'); sync();
+      };
+      image.onerror = () => { if (disposed || id !== loadId) return; releaseImage(); event.target.value = ''; notice('图片无法读取，请重新选择；原背景已保留。'); };
+      image.src = objectURL;
+    }, {signal});
+    document.addEventListener('visibilitychange', sync, {signal});
+    motion.addEventListener('change', () => { if (motion.matches) { playing = false; level = soc; tween = 700; } sync(); }, {signal});
+    const observer = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); });
+    observer.observe(canvas);
+    function cleanup() {
+      if (disposed) return;
+      disposed = true; controller.abort(); cancelAnimationFrame(raf); observer.disconnect(); releaseImage();
+      wrapper.remove(); if (mounts.get(host) === cleanup) mounts.delete(host);
+    }
+    mounts.set(host, cleanup);
+    if (ctx && bg) defaultBackground();
+    else { $$('button,input').forEach(node => { node.disabled = true; }); notice('当前环境不支持画布，预览不可用。'); }
+    $$('[data-action=field]').forEach(b => { b.disabled = !ctx || !bg || !selected.includes(b.dataset.value); });
+    setSoc(soc);
+    return cleanup;
+  };
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const root = document.querySelector('main');
+  if (!root || document.getElementById('secondary-view')) return;
+  const titles = {priority:'场景生效顺序','charge-scene':'充电场景',apps:'游戏应用列表',rear:'背屏卡片',diagnostic:'诊断与反馈',logs:'运行日志',dtbo:'DTBO 高级工具',help:'使用帮助',updates:'版本与更新',about:'关于工具箱',capabilities:'设备与权限状态',uninstall:'卸载与恢复',backgrounds:'背景与媒体',layout:'布局调整'};
+  const gears = [['default','系统默认'],['unlimited','无限制'],['level_1','一档 · ≤30℃'],['level_2','二档 · ≤35℃'],['level_3','三档 · ≤40℃'],['level_4','四档 · ≤45℃'],['level_5','五档 · ≤50℃']];
+  const fields = ['温度','电量','电压','电流','功率','状态','设计容量','满充容量','健康度','循环','伪装','协议','剩余容量','电池寿命'];
+  const fieldValues = ['33.4 ℃','82 %','4.18 V','6.82 A','28.6 W','正在充电','5,000 mAh','4,900 mAh','98 %','146 次','未设置','PD PPS','4,100 mAh','98 %'];
+  const examples = [['示例游戏 A','com.example.game.a'],['示例游戏 B','com.example.game.b'],['示例游戏 C','com.example.game.c'],['示例应用 D','com.example.app.d']];
+  const state = {
+    charge:{enabled:true,timed:false,start:22,end:7,screen:'default',off:'level_1',period:'level_1'},
+    apps:[], search:'', packageName:'', appError:'', rear:{size:'中',background:'默认',fields:[0,1,2,3],image:''},
+    diagnostic:{text:'',images:[],status:'idle',error:''}, logs:{filter:'all',refreshed:false},
+    dtbo:{tab:'library',selected:'',directories:['示例镜像目录'],directory:'',directoryError:'',checked:false,unknown:false,stage:'',action:'',result:'',download:''},
+    uninstall:false, media:{url:'',type:'',name:'',blur:0}, layout:{font:100,radius:28,width:100,height:62,opacity:45,blur:8,text:true}
+  };
+  const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const notice = message => { if (typeof window.toast === 'function') window.toast(message); };
+  const glass = () => { if (typeof window.scheduleGlass === 'function') window.scheduleGlass(); };
+  const card = (title,body) => `<div class="glass"><h2>${title}</h2>${body}</div>`;
+  const button = (label,action,extra='') => `<button type="button" class="primary secondary" data-secondary-action="${action}" ${extra}>${label}</button>`;
+  const check = (label,checked,action,disabled=false) => `<div class="setting-row"><h3>${label}</h3><button type="button" class="switch" role="switch" aria-label="${label}" aria-checked="${checked}" data-secondary-action="${action}" ${disabled?'disabled':''}></button></div>`;
+  const gear = (label,name,value,disabled=false) => `<label class="secondary-label">${label}<select class="gear" data-charge-field="${name}" ${disabled?'disabled':''}>${gears.map(([key,text])=>`<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
+  const view = document.createElement('section');
+  view.id='secondary-view'; view.className='page'; view.setAttribute('aria-label','功能详情'); root.append(view);
+  const back = document.createElement('button');
+  back.type='button'; back.className='link secondary-back'; back.textContent='‹ 返回'; back.hidden=true;
+  document.querySelector('header').prepend(back);
+  const style = document.createElement('style');
+  style.textContent = `
+    .secondary-back{font-size:12px;flex-shrink:0}header:has(.secondary-back:not([hidden])){flex-wrap:wrap}header:has(.secondary-back:not([hidden]))>div{flex:1}header:has(.secondary-back:not([hidden])) .preview{display:none}
+    #secondary-view h2{margin-bottom:14px}#secondary-view .primary{margin-top:10px}#secondary-view .pair .primary{margin-top:0}#secondary-view .secondary-label{display:block;font-size:12px;margin-top:15px}#secondary-view label select{margin-top:8px}#secondary-view input[type=text]{width:100%;margin-top:9px}#secondary-view input[type=number]{width:100%;margin-top:8px}#secondary-view button:disabled,#secondary-view select:disabled,#secondary-view input:disabled{opacity:.45;cursor:not-allowed}
+    .secondary-list{padding:0;list-style:none;margin:0}.secondary-list li{padding:13px 0;border-bottom:1px solid #26496912;font-size:12px;line-height:1.6}.secondary-list li:last-child{border:0}.secondary-list strong{display:block}.secondary-list code{font-size:10px;overflow-wrap:anywhere}.secondary-inline{display:flex;gap:10px;align-items:center;justify-content:space-between}.secondary-inline>div{min-width:0}.secondary-inline .link{flex-shrink:0}.secondary-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.secondary-empty{padding:20px 0;text-align:center;font-size:12px;color:var(--muted)}.secondary-status{margin-top:12px;padding:12px;border-radius:14px;background:#ffffff70;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.secondary-error{color:#94493e;font-size:11px;min-height:16px;margin-top:8px}.secondary-log{font-size:11px;line-height:1.8;padding:10px 0;border-bottom:1px solid #26496912;overflow-wrap:anywhere}.secondary-log time{display:block;color:var(--muted)}.secondary-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.secondary-thumb{padding:12px;border-radius:14px;background:#ffffff70;min-width:0;font-size:11px}.secondary-thumb img{display:block;max-width:100%;height:90px;object-fit:cover;margin-bottom:8px;border-radius:9px}.secondary-file{display:block;font-size:11px;margin-top:15px}.secondary-file input{display:block;width:100%;margin-top:9px;font-size:11px}.secondary-confirm{border:1px solid #d2936a90;background:#fff0d9a0;border-radius:16px;padding:15px;margin-top:14px}.secondary-confirm h3{margin-bottom:9px}#secondary-view .device-preview[data-background=海蓝]{background:linear-gradient(120deg,#7eb5d2,#d9ebf5)}#secondary-view .device-preview[data-background=晚霞]{background:linear-gradient(120deg,#d6aac2,#f8d7b6)}#secondary-view .device-preview{background-size:cover;background-position:center}.secondary-choice{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.7;margin-top:14px}.secondary-choice input{margin-top:4px;flex-shrink:0}.secondary-count{font-size:11px;color:var(--muted)}#secondary-view .subnav{margin-top:14px}#secondary-view .muted{overflow-wrap:anywhere}
+  `;
+  document.head.append(style);
+  const baseStyles=style.textContent;
+  let current='', origin=null, rearCleanup=null;
+  function cleanupRear() {if(typeof rearCleanup==='function')rearCleanup();rearCleanup=null;}
+  const heading = document.getElementById('heading');
+  function restore() {
+    cleanupRear();current=''; view.classList.remove('active'); back.hidden=true;
+    if (origin) {
+      document.querySelectorAll('main > .page').forEach(page=>page.classList.toggle('active',page.id===origin.page));
+      heading.textContent=origin.title;
+      requestAnimationFrame(()=>window.scrollTo({top:origin.scroll,behavior:'instant'}));
+    }
+    glass();
+  }
+  function show(key,push=true) {
+    if (!titles[key]) return;
+    if (!current && (push || !origin)) {
+      const page = root.querySelector('.page.active:not(#secondary-view)');
+      origin={page:page?.id||'home',title:heading.textContent,scroll:window.scrollY};
+    }
+    current=key;
+    if (push) history.pushState({...history.state,secondaryKey:key,secondaryOrigin:origin},'');
+    document.querySelectorAll('main > .page').forEach(page=>page.classList.toggle('active',page===view));
+    back.hidden=false; heading.textContent=titles[key]; view.setAttribute('aria-label',titles[key]);
+    render(); window.scrollTo({top:0,behavior:'instant'}); heading.tabIndex=-1; heading.focus({preventScroll:true});
+  }
+  window.openSecondary = key => show(key);
+  back.addEventListener('click',()=>{if(history.state?.secondaryKey)history.back();else restore()});
+  window.addEventListener('popstate',event=>{
+    if (titles[event.state?.secondaryKey]) { origin=event.state.secondaryOrigin||origin; show(event.state.secondaryKey,false); }
+    else restore();
+  });
+  document.addEventListener('click',event=>{
+    const target=event.target.closest('[data-dialog]');
+    if (target && titles[target.dataset.dialog]) {event.preventDefault();show(target.dataset.dialog);return;}
+    if (current && event.target.closest('.bottom [data-go]')) {
+      const next={...history.state}; delete next.secondaryKey;delete next.secondaryOrigin;
+      history.replaceState(next,''); cleanupRear();current='';view.classList.remove('active');back.hidden=true;glass();
+    }
+  },true);
+  function priority() {
+    return card('先判断开关，再选择场景',`<ol class="secondary-list"><li><strong>1 · 模块与场景引擎</strong><p>总开关关闭时，不切换场景。</p></li><li><strong>2 · 旁路规则</strong><p>先判断手动与自动旁路条件。</p></li><li><strong>3 · 充电时选择档位</strong><p>游戏 → 息屏 → 指定时段 → 亮屏，前面的场景优先。</p></li><li><strong>4 · 未充电时</strong><p>命中游戏应用时使用游戏档位，其余使用日常默认档位。</p></li></ol><div class="warning">系统高温保护始终保留，档位不代表实际充电功率。</div>`);
+  }
+  function chargeScene() {
+    const c=state.charge;
+    return card('充电场景',check('启用充电场景',c.enabled,'charge-toggle')+gear('亮屏充电档位','screen',c.screen,!c.enabled)+gear('息屏充电档位','off',c.off,!c.enabled))+
+      card('指定时段',check('启用时段档位',c.timed,'timed-toggle',!c.enabled)+`<div class="pair"><label class="secondary-label">开始小时<input type="number" min="0" max="23" step="1" value="${c.start}" data-charge-field="start" ${!c.enabled||!c.timed?'disabled':''}></label><label class="secondary-label">结束小时<input type="number" min="0" max="23" step="1" value="${c.end}" data-charge-field="end" ${!c.enabled||!c.timed?'disabled':''}></label></div>`+gear('时段内档位','period',c.period,!c.enabled||!c.timed)+`<p>支持跨零点；开始与结束相同时关闭时段。包含开始小时，不包含结束小时。时段档位优先于亮屏档位。</p><div class="secondary-status" role="status">${!c.enabled?'充电场景已关闭':!c.timed?'未启用指定时段':c.start===c.end?'起止小时相同，时段已关闭':`${c.start}:00 — ${c.end}:00${c.start>c.end?'（次日）':''}`}</div>`+button('保存预览设置','save'));
+  }
+  function appRows() {
+    const query=state.search.trim().toLowerCase();
+    const apps=[...examples,...state.apps.filter(pkg=>!examples.some(app=>app[1]===pkg)).map(pkg=>['手动添加',pkg])].filter(app=>app.join(' ').toLowerCase().includes(query));
+    return apps.length?`<ul class="secondary-list">${apps.map(([name,pkg])=>`<li class="secondary-inline"><div><strong>${esc(name)}</strong><code>${esc(pkg)}</code></div><button class="link" data-secondary-action="app-toggle" data-value="${esc(pkg)}" aria-pressed="${state.apps.includes(pkg)}">${state.apps.includes(pkg)?'移除':'添加'}</button></li>`).join('')}</ul>`:'<div class="secondary-empty">没有匹配的应用，试试完整包名。</div>';
+  }
+  function apps() {
+    return card('选择游戏应用',`<span class="badge">示例应用 · 非本机列表</span><label class="secondary-label" for="secondary-app-search">搜索应用或包名</label><input id="secondary-app-search" type="text" value="${esc(state.search)}" placeholder="搜索示例应用"><div id="secondary-app-results">${appRows()}</div><p id="secondary-app-count">已选 ${state.apps.length} 项，按完整包名匹配。</p>`)+
+      card('手动添加',`<label class="secondary-label" for="secondary-package">完整包名</label><input id="secondary-package" type="text" value="${esc(state.packageName)}" placeholder="例如 com.example.game" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="secondary-error" role="status">${esc(state.appError)}</div>`+button('添加到列表','app-add'));
+  }
+  function rear() {
+    if(typeof window.mountRearPreview==='function')return '<div id="secondary-rear-host"></div>';
+    const r=state.rear;
+    return card('效果预览',`<div id="secondary-rear-host"><div class="device-preview" id="secondary-rear-preview" data-background="${r.background}"><div class="secondary-grid" style="font-size:${{小:10,中:13,大:16}[r.size]}px">${r.fields.map(field=>`<span>${fieldValues[field]}</span>`).join('')||'尚未选择显示项'}</div></div><p>背屏尺寸与动效由独立预览展示。</p></div><span class="badge">示例背屏</span>`)+
+      card('字号与背景',`<div class="muted">文字大小</div><div class="chips">${['小','中','大'].map(size=>`<button data-secondary-action="rear-size" data-value="${size}" aria-pressed="${r.size===size}">${size}</button>`).join('')}</div><div class="muted">卡片背景</div><div class="chips">${['默认','海蓝','晚霞'].map(bg=>`<button data-secondary-action="rear-background" data-value="${bg}" aria-pressed="${r.background===bg}">${bg}</button>`).join('')}</div><label class="secondary-file">选择本地图片<input type="file" accept="image/*" id="secondary-rear-image"></label><p>仅用于当前页面预览。</p>`)+
+      card('底部显示项',`<span class="secondary-count">已选 ${r.fields.length} / 4</span><div class="chips">${fields.map((name,index)=>`<button data-secondary-action="rear-field" data-value="${index}" aria-pressed="${r.fields.includes(index)}">${name}</button>`).join('')}</div>`+button('保存预览设置','save'));
+  }
+  function diagnostic() {
+    const d=state.diagnostic;
+    const photos=d.images.map((image,index)=>`<div class="secondary-thumb">${image.url?`<img src="${esc(image.url)}" alt="所选截图">`:'<div class="secondary-status">示例问题截图</div>'}<p>${esc(image.name)}</p><button class="link" data-secondary-action="photo-remove" data-value="${index}">移除</button></div>`).join('');
+    return card('问题描述',`<label class="secondary-label" for="secondary-feedback">发生了什么？</label><textarea id="secondary-feedback" maxlength="2000" placeholder="例如：亮屏充电时，档位没有按预期切换。">${esc(d.text)}</textarea><p>可补充发生时间与复现步骤。</p><div class="secondary-error" role="status">${esc(d.error)}</div>`)+
+      card('问题截图',`<span class="secondary-count">已选 ${d.images.length} / 4</span><label class="secondary-file">选择本地图片<input id="secondary-photos" type="file" accept="image/*" multiple ${d.images.length>=4?'disabled':''}></label>`+button('添加一张示例截图','photo-example',d.images.length>=4?'disabled':'')+`<div class="secondary-thumbs">${photos}</div>`)+
+      card('诊断包预览',d.status==='idle'?`<p>填写问题后，预览生成结果。</p>`+button('生成预览','diagnostic-generate'):`<div class="secondary-status" role="status"><strong>预览已生成 · 未上传</strong><p>${esc(d.text)}</p><p>截图 ${d.images.length} 张 · 设备信息与日志为示例</p></div><p>没有生成真实文件，也没有发送反馈。</p><div class="pair">${button('重试上传','diagnostic-retry')}${button('分享','diagnostic-share')}</div>`+button('重新生成预览','diagnostic-generate'));
+  }
+  const logRows=[['09:41:02','info','场景引擎：示例状态已加载'],['09:41:03','info','充电场景：亮屏，系统默认档位'],['09:41:04','warn','公版 PPS：能力未确认'],['09:41:05','error','在线检查：预览未连接更新服务'],['09:41:06','info','电池：82%，33.4 ℃，28.6 W']];
+  function logs() {
+    const rows=logRows.filter(row=>state.logs.filter==='all'||row[1]===state.logs.filter);
+    return card('运行记录',`<span class="badge">静态示例日志</span><div class="chips">${[['all','全部'],['info','信息'],['warn','提醒'],['error','错误']].map(([value,label])=>`<button data-secondary-action="log-filter" data-value="${value}" aria-pressed="${state.logs.filter===value}">${label}</button>`).join('')}</div>${rows.map(([time,level,text])=>`<div class="secondary-log"><time>${time} · ${{info:'信息',warn:'提醒',error:'错误'}[level]}</time>${text}</div>`).join('')}<div role="status"><p>${state.logs.refreshed?'已刷新示例列表，没有读取设备日志。':'仅展示日志样式与筛选效果。'}</p></div>`+button('刷新','logs-refresh'));
+  }
+  const images=[{id:'example-stock',group:'原厂示例',name:'原厂 DTBO 示例镜像',os:'HyperOS（示例）'},{id:'example-custom',group:'自定义示例',name:'自定义 DTBO 示例镜像',os:'未知'}];
+  function resetDtbo() {Object.assign(state.dtbo,{checked:false,unknown:false,stage:'',action:'',result:''});}
+  function dtbo() {
+    const d=state.dtbo, image=images.find(item=>item.id===d.selected);
+    const tabs=`<div class="subnav" aria-label="DTBO 分类">${[['library','镜像库'],['download','在线下载'],['backup','备份恢复']].map(([key,label])=>`<button data-secondary-action="dtbo-tab" data-value="${key}" class="${d.tab===key?'active':''}" aria-pressed="${d.tab===key}">${label}</button>`).join('')}</div>`;
+    let body='';
+    if(d.tab==='library') {
+      body=images.map(item=>`<details class="glass" open><summary>${item.group}</summary><div class="details-body"><h3>${item.name}</h3><p>系统范围：${item.os}</p><p>机型、槽位、分区与校验值：未读取</p><button class="primary secondary" data-secondary-action="dtbo-select" data-value="${item.id}" aria-pressed="${d.selected===item.id}">${d.selected===item.id?'已选择':'选择镜像'}</button></div></details>`).join('')+
+        card('镜像目录',`<ul class="secondary-list">${d.directories.map((name,index)=>`<li class="secondary-inline"><span>${esc(name)}</span><button class="link" data-secondary-action="directory-remove" data-value="${index}">删除</button></li>`).join('')||'<li>尚未添加目录</li>'}</ul><label class="secondary-label" for="secondary-directory">添加目录名称</label><input type="text" id="secondary-directory" value="${esc(d.directory)}" placeholder="例如：我的镜像"><div class="secondary-error" role="status">${esc(d.directoryError)}</div>`+button('添加目录','directory-add')+'<p>目录仅用于预览分组，不访问存储空间。</p>');
+    } else if(d.tab==='download') {
+      body=card('在线镜像',`<p>示例下载源暂未接入。</p><ul class="secondary-list">${images.map(item=>`<li><strong>${item.name}</strong><p>${item.os}</p><button class="link" data-secondary-action="dtbo-download" data-value="${item.id}">预览下载</button></li>`).join('')}</ul>${d.download?'<div class="secondary-status" role="status">下载暂不可用，未产生文件。请稍后重试。</div>':''}`);
+    } else {
+      body=card('分区备份',`<p>刷入前应备份当前分区。此页仅演示确认流程。</p>`+button('预览创建备份','dtbo-backup')+`<div class="secondary-status">示例备份 · 未在设备上创建<br>原厂 DTBO · 机型与槽位未读取</div>`+button('选择示例备份并预检','dtbo-restore'))+
+        card('配置备份',`<span class="badge warn">暂不可用</span><p>当前未提供配置导出与恢复。</p><button class="primary secondary" disabled>导出配置</button>`);
+    }
+    let flow='';
+    if(d.tab==='library'&&image) flow=card('当前镜像',`<h3>${image.name}</h3><p>系统范围：${image.os}</p>`+button('开始刷入预检','dtbo-precheck'));
+    if(d.checked) {
+      const restoring=d.action==='restore', unknown=!restoring&&image?.os==='未知';
+      flow+=card('预检摘要',`<div class="statline"><span>操作对象</span><strong>${restoring?'示例原厂备份':image?.name||'未选择'}</strong></div><div class="statline"><span>设备 / 槽位 / 分区</span><strong>未读取</strong></div><div class="statline"><span>镜像大小 / 校验</span><strong>未读取</strong></div><div class="statline"><span>刷前备份</span><strong>仅演示流程</strong></div><p>当前为离线预览，未通过真实设备预检。</p>${unknown?`<label class="secondary-choice"><input type="checkbox" id="secondary-os-confirm" ${d.unknown?'checked':''}>我已了解此镜像系统范围未知，继续查看确认流程。</label>`:''}`+button('继续确认预览','dtbo-confirm',unknown&&!d.unknown?'disabled':''));
+    }
+    if(d.stage==='first') flow+=`<div class="secondary-confirm"><h3>第一次确认 · ${d.action==='restore'?'恢复':'刷入'}</h3><p>所选对象：${esc(d.action==='restore'?'示例原厂备份':image?.name||'未选择')}。真实操作会修改系统分区。</p>${button('已核对对象，继续','dtbo-second')}${button('取消','dtbo-cancel')}</div>`;
+    if(d.stage==='second') flow+=`<div class="secondary-confirm"><h3>第二次确认 · 仅完成预览</h3><p>真实操作前仍需确认备份、机型与系统匹配。本次不会修改分区或重启。</p>${button('完成确认预览','dtbo-finish')}${button('取消','dtbo-cancel')}</div>`;
+    if(d.result) flow+=`<div class="secondary-status" role="status">${d.result}</div>`;
+    return `<div class="warning">DTBO 属于高风险工具。本页只演示流程。</div>${tabs}${body}${flow}`;
+  }
+  function help() {
+    return [['温控档位','七档包括系统默认、无限制和一至五档。温度档位不等于实际功率，系统保护仍然生效。'],['充电与场景','游戏、息屏、指定时段、亮屏依次判断。时段起止相同表示关闭，结束小时不包含在内；它切换温控策略，不是定时功率计划。'],['游戏应用','按完整包名匹配。示例列表可搜索、选择，也可手动添加包名。游戏锁刷新率为 0 时关闭，开启范围为 30–165。'],['旁路与电池','旁路降低电池充电电流，不等于断开电池。公版 PPS 等能力需设备确认后才能使用。'],['背屏卡片','最多显示四项，可调整字号与背景。无背屏设备只提供界面预览。'],['反馈与日志','诊断预览可填写描述并选择最多四张图片；日志为静态示例。当前不会上传或分享文件。'],['DTBO 与卸载','刷入与恢复需要分别核对对象和确认。卸载应在模块管理器中完成。'],['更新与配置备份','在线更新检查和配置备份当前暂不可用。']].map(([title,text])=>`<details class="glass"><summary>${title}</summary><div class="details-body"><p>${text}</p></div></details>`).join('');
+  }
+  const layoutRanges=[['font','界面字号',80,150,'%'],['radius','卡片圆角',0,40,'px'],['width','底栏宽度',48,100,'%'],['height','底栏高度',44,84,'px'],['opacity','底栏透明度',4,60,'%'],['blur','底栏模糊度',0,20,'px']];
+  function applyLayout() {
+    const l=state.layout,scale=l.font/100;
+    style.textContent=baseStyles+`body[data-secondary-layout] h1{font-size:${27*scale}px}body[data-secondary-layout] h2{font-size:${16*scale}px}body[data-secondary-layout] h3{font-size:${13*scale}px}body[data-secondary-layout] p,body[data-secondary-layout] .link,body[data-secondary-layout] .primary{font-size:${12*scale}px}body[data-secondary-layout] .glass:not(.bottom){border-radius:${l.radius}px}body[data-secondary-layout] .bottom{width:min(430px,calc(${l.width}vw - 32px));min-height:${l.height}px;background:rgb(238 246 255 / ${1-l.opacity/100});backdrop-filter:blur(${l.blur}px)}body[data-secondary-layout] .bottom button{font-size:${l.text?9*scale:0}px;min-height:${Math.max(30,l.height-14)}px;gap:${l.text?5:0}px}`;
+    document.body.dataset.secondaryLayout='true';glass();
+  }
+  function backgrounds() {
+    const m=state.media;
+    return card('本地背景预览',`<p>选择图片、GIF 或视频，在此查看效果。</p><div id="secondary-media-preview" class="secondary-status" style="padding:0;overflow:hidden;min-height:160px;display:grid;place-items:center">${m.url?m.type==='video'?`<video src="${esc(m.url)}" controls muted playsinline style="width:100%;max-height:280px;filter:blur(${m.blur}px)"></video>`:`<img src="${esc(m.url)}" alt="本地背景预览" style="width:100%;max-height:280px;object-fit:cover;filter:blur(${m.blur}px)">`:'尚未选择背景'}</div><p>${esc(m.name||'仅在本地浏览，不会写入设备。')}</p><label class="secondary-file">图片或 GIF<input id="secondary-background-image" type="file" accept="image/*"></label><label class="secondary-file">视频<input id="secondary-background-video" type="file" accept="video/*"></label><label class="secondary-label" for="secondary-background-blur">预览模糊度 <output id="secondary-blur-value">${m.blur} px</output></label><input id="secondary-background-blur" type="range" class="range" min="0" max="20" value="${m.blur}">`+button('恢复默认预览','background-reset'));
+  }
+  function layout() {
+    return card('调整预览',`<span class="badge">仅调整网页效果</span><p>滑动后即可查看字号、卡片与底栏的变化。</p>${layoutRanges.map(([key,label,min,max,unit])=>`<label class="secondary-label" for="secondary-layout-${key}">${label} <output id="secondary-layout-value-${key}">${state.layout[key]} ${unit}</output></label><input id="secondary-layout-${key}" data-layout-field="${key}" class="range" type="range" min="${min}" max="${max}" value="${state.layout[key]}">`).join('')}${check('显示底栏文字',state.layout.text,'layout-text')}`+button('恢复默认布局预览','layout-reset'));
+  }
+  function content() {
+    switch(current) {
+      case 'backgrounds':return backgrounds();case 'layout':return layout();
+      case 'priority':return priority(); case 'charge-scene':return chargeScene(); case 'apps':return apps(); case 'rear':return rear();
+      case 'diagnostic':return diagnostic(); case 'logs':return logs(); case 'dtbo':return dtbo(); case 'help':return help();
+      case 'updates':return card('当前版本',`<div class="big-value" style="font-size:36px">3.1.94</div><span class="badge">网页设计预览</span>`)+card('检查更新',`<div class="warning">检查暂不可用，未连接更新服务。</div>`+button('重试检查','updates-check')+'<p>暂无可展示的更新结果。</p>');
+      case 'about':return card('热炸了工具箱',`<p>充电、电池、温控与个性化管理。</p><div class="statline"><span>维护者</span><strong>小米热炸了</strong></div><div class="statline"><span>版本</span><strong>3.1.94 · 示例</strong></div>`)+card('来源与致谢',`<div class="statline"><span>动态温控作者</span><strong>AxiaojiuY</strong></div><div class="statline"><span>解容作者</span><strong>听夜风1337</strong></div><div class="statline"><span>公版 PPS 作者</span><strong>Seyud</strong></div><p>第三方许可请查看随模块提供的 licenses/THIRD_PARTY.txt。</p>`)+card('社区交流',`<div class="statline"><span>QQ 交流群</span><strong>1097871880</strong></div><div class="statline"><span>QQ 交流群</span><strong>1075975836</strong></div><p>可在 QQ 中搜索群号加入。</p>`);
+      case 'capabilities':return card('设备环境',`<span class="badge">示例状态 · 未读取真机</span>${[['设备','示例设备'],['系统','HyperOS'],['Root 授权','未读取'],['模块在线状态','未读取'],['背屏支持','未确认'],['电池控制能力','未确认'],['公版 PPS','未确认 / 暂不可用']].map(([label,value])=>`<div class="statline"><span>${label}</span><strong>${value}</strong></div>`).join('')}<p>设备连接后再显示实际支持情况。</p>`);
+      case 'uninstall':return card('卸载前',`<p>请先保存需要的设置，了解模块恢复流程。</p><ol class="secondary-list"><li>打开你使用的 Root 模块管理器。</li><li>找到“热炸了工具箱”，选择卸载。</li><li>按照管理器提示完成恢复与重启。</li></ol><label class="secondary-choice"><input id="secondary-uninstall-confirm" type="checkbox" ${state.uninstall?'checked':''}>我已了解需要前往模块管理器卸载。</label>`+button('查看卸载引导','uninstall-guide',state.uninstall?'':'disabled')+`<div id="secondary-uninstall-result" role="status"></div>`);
+      default:return '';
+    }
+  }
+  function render() {
+    const focused=document.activeElement;
+    const focusKey=focused?{id:focused.id,action:focused.dataset.secondaryAction,value:focused.dataset.value,charge:focused.dataset.chargeField}:null;
+    cleanupRear();view.innerHTML=content();
+    const rearPreview=view.querySelector('#secondary-rear-preview');
+    if(rearPreview&&state.rear.image)rearPreview.style.backgroundImage=`url("${state.rear.image}")`;
+    const rearHost=view.querySelector('#secondary-rear-host');
+    if(rearHost&&typeof window.mountRearPreview==='function'){rearHost.replaceChildren();rearCleanup=window.mountRearPreview(rearHost);}
+    const nextFocus=focusKey?.id?document.getElementById(focusKey.id):[...view.querySelectorAll('button, select, input')].find(item=>(focusKey?.action&&item.dataset.secondaryAction===focusKey.action&&item.dataset.value===focusKey.value)||(focusKey?.charge&&item.dataset.chargeField===focusKey.charge));
+    if(nextFocus&&view.contains(nextFocus))nextFocus.focus({preventScroll:true});
+    glass();
+  }
+  view.addEventListener('input',event=>{
+    const input=event.target;
+    if(input.id==='secondary-app-search') {state.search=input.value;view.querySelector('#secondary-app-results').innerHTML=appRows();glass();}
+    if(input.id==='secondary-package')state.packageName=input.value;
+    if(input.id==='secondary-feedback') {state.diagnostic.text=input.value;state.diagnostic.status='idle';const result=view.querySelectorAll('.glass')[2];result.innerHTML='<h2>诊断包预览</h2><p>描述已修改，请重新生成。</p>'+button('生成预览','diagnostic-generate');glass();}
+    if(input.id==='secondary-directory')state.dtbo.directory=input.value;
+    if(input.dataset.layoutField) {const key=input.dataset.layoutField,range=layoutRanges.find(item=>item[0]===key);state.layout[key]=Number(input.value);view.querySelector(`#secondary-layout-value-${key}`).textContent=`${input.value} ${range[4]}`;applyLayout();}
+    if(input.id==='secondary-background-blur') {state.media.blur=Number(input.value);view.querySelector('#secondary-blur-value').textContent=`${input.value} px`;const media=view.querySelector('#secondary-media-preview img, #secondary-media-preview video');if(media)media.style.filter=`blur(${input.value}px)`;glass();}
+  });
+  view.addEventListener('change',event=>{
+    const input=event.target, c=state.charge;
+    if(input.dataset.chargeField) {
+      const key=input.dataset.chargeField;
+      if(key==='start'||key==='end') {const value=Number(input.value);if(input.value===''||!Number.isInteger(value)||value<0||value>23){notice('请输入 0 到 23 的整点小时');render();return;}c[key]=value;}
+      else c[key]=input.value;
+      render();
+    }
+    if(input.id==='secondary-background-image'||input.id==='secondary-background-video') {
+      const file=input.files[0],type=input.id==='secondary-background-video'?'video':'image';if(!file)return;
+      if(!file.type.startsWith(`${type}/`)){notice(type==='video'?'请选择视频文件':'请选择图片文件');return;}
+      if(state.media.url)URL.revokeObjectURL(state.media.url);state.media={...state.media,url:URL.createObjectURL(file),type,name:file.name};render();
+    }
+    if(input.id==='secondary-os-confirm'){state.dtbo.unknown=input.checked;state.dtbo.stage='';render();}
+    if(input.id==='secondary-uninstall-confirm'){state.uninstall=input.checked;render();}
+    if(input.id==='secondary-rear-image') {
+      const file=input.files[0];if(!file)return;if(!file.type.startsWith('image/')){notice('请选择图片文件');return;}
+      if(state.rear.image)URL.revokeObjectURL(state.rear.image);state.rear.image=URL.createObjectURL(file);state.rear.background='本地图片';render();
+    }
+    if(input.id==='secondary-photos') {
+      const files=[...input.files].filter(file=>file.type.startsWith('image/')), remaining=4-state.diagnostic.images.length;
+      if(files.length!==input.files.length)notice('仅支持图片文件');
+      if(files.length>remaining)notice('最多选择四张图片');
+      files.slice(0,remaining).forEach(file=>state.diagnostic.images.push({name:file.name,url:URL.createObjectURL(file)}));state.diagnostic.status='idle';render();
+    }
+  });
+  view.addEventListener('click',event=>{
+    const target=event.target.closest('[data-secondary-action]');if(!target||target.disabled)return;
+    const action=target.dataset.secondaryAction,value=target.dataset.value,d=state.dtbo;
+    switch(action) {
+      case 'background-reset':if(state.media.url)URL.revokeObjectURL(state.media.url);state.media={url:'',type:'',name:'',blur:0};break;
+      case 'layout-text':state.layout.text=!state.layout.text;applyLayout();break;
+      case 'layout-reset':state.layout={font:100,radius:28,width:100,height:62,opacity:45,blur:8,text:true};document.body.removeAttribute('data-secondary-layout');style.textContent=baseStyles;break;
+      case 'save':notice('预览设置已保存，未应用到设备');return;
+      case 'charge-toggle':state.charge.enabled=!state.charge.enabled;break;
+      case 'timed-toggle':state.charge.timed=!state.charge.timed;break;
+      case 'app-toggle':state.apps=state.apps.includes(value)?state.apps.filter(pkg=>pkg!==value):[...state.apps,value];break;
+      case 'app-add': {
+        const pkg=state.packageName.trim();state.appError='';
+        if(!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(pkg))state.appError='请输入完整包名，例如 com.example.game';
+        else if(state.apps.includes(pkg))state.appError='这个包名已经添加。';
+        else {state.apps.push(pkg);state.packageName='';notice('已加入预览应用列表');}
+        break;
+      }
+      case 'rear-size':state.rear.size=value;break;
+      case 'rear-background':if(state.rear.image)URL.revokeObjectURL(state.rear.image);state.rear.image='';state.rear.background=value;break;
+      case 'rear-field': {const index=Number(value), r=state.rear;if(r.fields.includes(index))r.fields=r.fields.filter(item=>item!==index);else if(r.fields.length<4)r.fields.push(index);else {notice('最多选择四个显示项');return;}break;}
+      case 'photo-example':if(state.diagnostic.images.length<4)state.diagnostic.images.push({name:`示例截图 ${state.diagnostic.images.length+1}`,url:''});state.diagnostic.status='idle';break;
+      case 'photo-remove': {const [image]=state.diagnostic.images.splice(Number(value),1);if(image?.url)URL.revokeObjectURL(image.url);state.diagnostic.status='idle';break;}
+      case 'diagnostic-generate':state.diagnostic.error=state.diagnostic.text.trim()?'':'请先简单描述遇到的问题。';state.diagnostic.status=state.diagnostic.error?'idle':'ready';break;
+      case 'diagnostic-retry':notice('重试暂不可用，未连接反馈服务');return;
+      case 'diagnostic-share':notice('分享预览：没有生成可分享的真实文件');return;
+      case 'log-filter':state.logs.filter=value;break;
+      case 'logs-refresh':state.logs.refreshed=true;break;
+      case 'dtbo-tab':d.tab=value;resetDtbo();break;
+      case 'dtbo-select':d.selected=value;resetDtbo();notice('已选择示例镜像');break;
+      case 'directory-add': {const name=d.directory.trim();d.directoryError='';if(!name)d.directoryError='请填写目录名称。';else if(d.directories.includes(name))d.directoryError='这个目录已在列表中。';else {d.directories.push(name);d.directory='';}break;}
+      case 'directory-remove':d.directories.splice(Number(value),1);break;
+      case 'dtbo-download':d.download=value;break;
+      case 'dtbo-backup':resetDtbo();d.result='备份预览完成，未执行设备操作，未创建备份文件。';break;
+      case 'dtbo-restore':resetDtbo();d.action='restore';d.checked=true;break;
+      case 'dtbo-precheck':if(!d.selected)return;resetDtbo();d.action='flash';d.checked=true;break;
+      case 'dtbo-confirm':if(!d.checked)return;if(d.action==='flash'&&images.find(image=>image.id===d.selected)?.os==='未知'&&!d.unknown)return;d.stage='first';break;
+      case 'dtbo-second':if(d.stage!=='first')return;d.stage='second';break;
+      case 'dtbo-finish':if(d.stage!=='second')return;d.checked=false;d.stage='';d.result='预览完成，未执行设备操作';break;
+      case 'dtbo-cancel':resetDtbo();notice('已取消确认');break;
+      case 'updates-check':notice('检查暂不可用，请稍后重试');return;
+      case 'uninstall-guide':if(state.uninstall){view.querySelector('#secondary-uninstall-result').innerHTML='<div class="secondary-status">请手动打开 Root 模块管理器，在模块列表中卸载“热炸了工具箱”。预览完成，未执行设备操作。</div>';glass();}return;
+      default:return;
+    }
+    render();
+  });
+  const initial=new URLSearchParams(location.search);
+  if(initial.get('page')&&typeof window.go==='function')window.go(initial.get('page'));
+  if(titles[initial.get('detail')])show(initial.get('detail'),false);
+})();
+
+</script>
+<script src="js/core/api.js?v=20261212n"></script>
+<script src="js/core/state.js?v=20261212n"></script>
+<script src="js/adapter.js?v=20261212n"></script>
+</body></html>

@@ -24,9 +24,9 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HyperOSXJToolbox"
+// 壳架构（v4）：唯一运行模块 = 纯 Java 的 WebView 壳 :androidApp。
+// 旧 Compose/KMP 层（原 :app / :backdrop）已移入 ../legacy，不再参与构建。
+rootProject.name = "热炸了工具箱"
 
-include(":backdrop")
-include(":app")
 include(":androidApp")
 include(":xposed-stubs")

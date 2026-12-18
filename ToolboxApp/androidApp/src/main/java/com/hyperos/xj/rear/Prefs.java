@@ -21,7 +21,7 @@ public final class Prefs {
     public static RearConfig read(Context ctx) {
         SharedPreferences p = ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE);
         return new RearConfig(
-                p.getBoolean("enabled", true),
+                p.getBoolean("enabled", false),
                 p.getBoolean("keep_on", true),
                 p.getString("accent", "#38BDF8"),
                 p.getFloat("font_scale", 1f),
@@ -79,7 +79,7 @@ public final class Prefs {
         try {
             File file = new File(CONFIG_PATH);
             if (!file.exists()) file = new File(TMP_CONFIG_PATH);
-            if (!file.exists()) return new RearConfig(true, true, "#38BDF8", 1f, RearConfig.DEFAULT_FIELDS);
+            if (!file.exists()) return new RearConfig(false, true, "#38BDF8", 1f, RearConfig.DEFAULT_FIELDS);
             Map<String, String> map = new HashMap<>();
             BufferedReader reader = new BufferedReader(new FileReader(file));
             String line;
@@ -101,8 +101,10 @@ public final class Prefs {
                     bgImage = v.substring("image:".length()).trim();
                 }
             }
+            String enabledValue = map.get("enabled");
+            boolean enabled = "1".equals(enabledValue);
             return new RearConfig(
-                    !"0".equals(map.get("enabled")),
+                    enabled,
                     !"0".equals(map.get("keep_on")),
                     map.containsKey("accent") ? map.get("accent") : "#38BDF8",
                     parseFloat(map.get("font_scale"), 1f),
@@ -111,7 +113,7 @@ public final class Prefs {
                     bgImage
             );
         } catch (Throwable t) {
-            return new RearConfig(true, true, "#38BDF8", 1f, RearConfig.DEFAULT_FIELDS);
+            return new RearConfig(false, true, "#38BDF8", 1f, RearConfig.DEFAULT_FIELDS);
         }
     }
 

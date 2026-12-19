@@ -1772,7 +1772,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 </script>
 
 <script>
-const MODDIR='/data/adb/modules/rezhale_toolbox', CONF=MODDIR+'/config/settings.json';
+const MODDIR='/data/adb/modules/rezhaletoolbox', CONF=MODDIR+'/config/settings.json';
 var welcomePreviewPercent=null, welcomePreviewSource=null, welcomePreviewSequence=0;
 function beginWelcomePreview(){
   welcomePreviewPercent=60;
@@ -2069,7 +2069,7 @@ async function doBatteryDiagnose(){
   btn.disabled=false;btn.textContent='关闭';btn.onclick=function(){try{ov.remove();}catch(e){}};
 }
 
-function exec(cmd, timeoutMs, inlineError=false, maxOutputBytes=0){
+function exec(cmd, timeoutMs, inlineError=false){
   const TO = timeoutMs || 20000;
   return new Promise(r=>{
     const cb='cb_'+Date.now()+'_'+Math.random().toString(36).slice(2);
@@ -2085,7 +2085,7 @@ function exec(cmd, timeoutMs, inlineError=false, maxOutputBytes=0){
     window[cb]=(e,o,s)=>{ fin(e,o,s); };
     window[cb].inlineError=inlineError;
     tm=setTimeout(()=>{ fin(-2,'','执行超时（'+TO+'ms 无回调），可能是 root 授权未响应，请重试或检查 KernelSU 授权'); }, TO);
-    try{ ksu.exec(cmd,JSON.stringify({timeout:TO,maxOutput:maxOutputBytes}),cb); }catch(x){ fin(-1,'',String(x)); }
+    try{ ksu.exec(cmd,'{}',cb); }catch(x){ fin(-1,'',String(x)); }
   });
 }
 function toast(m, state='info'){
@@ -2405,7 +2405,7 @@ function initFirstNotice(){
       if(mv) curVer += (curVer ? '|' : '') + mv[1].trim();
     } catch(e){}
     _noticeVer = curVer;
-
+    
     const curCode = (curVer.split('|')[0] || '').trim();
     if(!curCode) return;
     let seenCode = '';
@@ -2414,10 +2414,10 @@ function initFirstNotice(){
       seenCode = ((rf && rf.stdout) || '').trim();
     } catch(e){}
     if(!seenCode){ try { seenCode = (localStorage.getItem('ht_notice_code') || '').trim(); } catch(e){} }
-
+    
     const seenCodeNum = (seenCode.split('|')[0] || '').trim();
     if(seenCodeNum === curCode) return;
-    _noticeVer = curCode;
+    _noticeVer = curCode;   
     showFirstNotice();
   });
 }
@@ -2971,7 +2971,7 @@ async function openProfileConf(){
     }
     bodyEl.appendChild(wrap);
   });
-
+  
   const PRESET_VALS = {
     saver:   { poll_interval:'8', fg_scan_interval:'8', restart_cooldown:'10', enable_guard:'1', temp_guard:'43' },
     balance: { poll_interval:'4', fg_scan_interval:'4', restart_cooldown:'6',  enable_guard:'1', temp_guard:'45' },
@@ -3246,7 +3246,7 @@ async function applyDefaultMode(){
 
 function openGameDraft(){gameDraft={enabled:settings.game_mode!==false,level:settings.game_level||'unlimited',fps:Math.max(0,parseInt(settings.game_fps,10)||0),apps:gameApps.slice(),notes:{}};document.getElementById('game_mode').checked=gameDraft.enabled;document.getElementById('game_fps').value=gameDraft.fps;renderChips('gameLevelChips',GAME_LEVELS,gameDraft.level,'selectGameLevel');renderGameApps();const b=document.getElementById('applyGameDraftButton');if(b){b.textContent='保存游戏设置';b.onclick=applyGameDraft;b.disabled=false;}updateSceneModeControls();}
 function setGameFpsDraft(input){if(gameDraft&&!gameDraft.enabled){input.value=gameDraft.fps;return;}const value=Number(input.value);if(!Number.isSafeInteger(value)||value<0){input.value=gameDraft?gameDraft.fps:(settings.game_fps||0);toast('请输入大于或等于 0 的整数刷新率');return;}input.value=String(value);if(gameDraft){gameDraft.fps=value;return;}save({game_fps:value});}
-function renderGameApps(){
+function renderGameApps(){ 
   const el = document.getElementById('gameAppTags');
   if(!el) return;
   const apps=activeGameApps();
@@ -3316,7 +3316,7 @@ function sortApps(arr){
 async function fetchInstalledApps(includeSys){
   const _sys = !!includeSys;
   if(installedAppsCache && installedAppsCache.length && installedAppsCache._sys === _sys) return installedAppsCache;
-  const F = '/data/local/tmp/.rezhale_toolbox_applist.txt';
+  const F = '/data/local/tmp/.rezhaletoolbox_applist.txt';
   const pf = _sys ? 'pm list packages -f' : 'pm list packages -3 -f';
   const pl = _sys ? 'pm list packages' : 'pm list packages -3';
   const cmd = 'rm -f "' + F + '" 2>/dev/null\n'
@@ -3747,7 +3747,7 @@ async function _unzipEntry(apk, entry, maxBytes){
   const q = "'" + String(apk).replace(/'/g, "'\\''") + "'";
   const cmd = 'unzip -p ' + q + ' "' + entry + '" 2>/dev/null | head -c ' + (maxBytes || 1200000) + " | base64 | tr -d '\\n'";
   let r = null;
-  try { r = await exec(cmd,20000,false,6000000); } catch(e){ return null; }
+  try { r = await exec(cmd); } catch(e){ return null; }
   const s = ((r && r.stdout) || '').replace(/[\s\r\n]+/g, '');
   if(!s) return null;
   return _b64ToBytes(s);
@@ -3894,7 +3894,7 @@ function _barAscent(pv, from, cap, stepMs){
 async function runDiagnoseScript(){
   if(typeof document.querySelector==='function'&&document.querySelector('.task-modal[data-task="diagnosis"]'))return;
   if(!await ensureRoot())return;
-  const cf=_mkModal('诊断与日志打包','将执行 scripts/diagnose.sh：\n\n· 采集温控 / 电量 / 机型 / 进程 / dmesg 等现场信息\n· 配置文件按白名单采集，敏感信息自动脱敏\n· 同时采集电池解容配置、守护日志、BAA 与 DTBO 现场\n· 打包为 rezhale_toolbox_diag_<时间戳>.tar.gz\n· 保存到 /sdcard/Download/\n\n共 9 个步骤，过程中需要十几秒左右，确定继续吗？');
+  const cf=_mkModal('诊断与日志打包','将执行 scripts/diagnose.sh：\n\n· 采集温控 / 电量 / 机型 / 进程 / dmesg 等现场信息\n· 配置文件按白名单采集，敏感信息自动脱敏\n· 同时采集电池解容配置、守护日志、BAA 与 DTBO 现场\n· 打包为 rezhaletoolbox_diag_<时间戳>.tar.gz\n· 保存到 /sdcard/Download/\n\n共 9 个步骤，过程中需要十几秒左右，确定继续吗？');
   cf.dataset.task='diagnosis';
   document.body.appendChild(cf);
   cf.__out.style.minHeight='0';
@@ -3912,8 +3912,8 @@ async function doDiagnose(){
   const btn=_modalBtn(ov,'打包中',false,null);
   btn.disabled=true;
   const endBtn=function(text){btn.textContent=text;btn.disabled=false;btn.onclick=function(){try{ov.remove();}catch(e){}};};
-  const log='/data/local/tmp/rezhale_toolbox_diag.out';
-  const code='/data/local/tmp/rezhale_toolbox_diag.code';
+  const log='/data/local/tmp/rezhaletoolbox_diag.out';
+  const code='/data/local/tmp/rezhaletoolbox_diag.code';
   const sleep=function(ms){return new Promise(function(res){setTimeout(res,ms);});};
   ov.setStep('启动诊断',5);
   try{await exec(`sh '${MODDIR}/scripts/diagnose_start.sh' </dev/null >/dev/null 2>&1`,20000);}catch(e){}
@@ -3938,7 +3938,7 @@ async function doDiagnose(){
     const r2=await exec(`cat ${code} 2>/dev/null`);
     codev=(((r2&&r2.stdout)||'').trim());
     if(codev!==''){
-      ok=(codev==='0')&&(/已保存:/.test(txt)||/rezhale_toolbox_diag_/.test(txt));
+      ok=(codev==='0')&&(/已保存:/.test(txt)||/rezhaletoolbox_diag_/.test(txt));
       break;
     }
     ov.setStep('采集中',Math.min(92,8+Math.round(i/3)));
@@ -3974,7 +3974,7 @@ async function runUninstallScript(){
   const btn=_modalBtn(ov,'卸载中',false,null);
   btn.disabled=true;
   const endBtn=function(text){btn.textContent=text;btn.disabled=false;btn.onclick=function(){try{ov.remove();}catch(e){}};};
-  const log='/data/local/tmp/rezhale_toolbox_uninstall.out';
+  const log='/data/local/tmp/rezhaletoolbox_uninstall.out';
   ov.setStep('提交执行',5);
   try{
     await exec(`nohup sh '${MODDIR}/uninstall.sh' > '${log}' 2>&1 &`);
@@ -4003,7 +4003,7 @@ async function runUninstallScript(){
 }
 
 async function viewLog(){
-
+  
   const r=await exec(`C="${MODDIR}/log/core.log"; S="${MODDIR}/log/service.log"; { [ -s "$C" ] && tail -n 600 "$C"; [ -s "$S" ] && printf '\n--- service.log ---\n' && tail -n 200 "$S"; } 2>/dev/null`);
   const text=(r.stdout||'').trim();
   const ov=document.createElement('div');
@@ -4039,7 +4039,7 @@ async function exportLog(){
   const d = new Date();
   const p2 = n => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
-  const dir = '/sdcard/Download/rezhale_toolbox_Log';
+  const dir = '/sdcard/Download/rezhaletoolbox_Log';
   const dest = `${dir}/core_${stamp}.log`;
   await exec(`mkdir -p "${dir}" 2>/dev/null`);
   await exec(`C="${MODDIR}/log/core.log"; S="${MODDIR}/log/service.log"; { [ -s "$C" ] && cat "$C"; [ -s "$S" ] && printf '\n--- service.log ---\n' && cat "$S"; } > "${dest}" 2>/dev/null`);
@@ -4081,7 +4081,7 @@ async function toggleBypass(){
   const el=document.getElementById('bypass_manual');
   const previous=!el.checked;
   if(el.checked && !(await confirmBypass())){ el.checked=false; return; }
-
+  
   let ok=false, tail='';
   try{
     const r = await exec(`printf '%s' '${el.checked?1:0}' > ${MODDIR}/config/bypass_manual 2>/dev/null; echo "RC=$?"`);
@@ -4448,13 +4448,13 @@ async function saveImpl(patch){
       toast('保存失败：写入校验不通过','error');
       return false;
     }
-
+    
     const mv=await exec(`mv -f '${tmp}' '${CONF}' && sync 2>/dev/null && echo __OK__`);
     if((mv.stdout||'').indexOf('__OK__')<0){ toast('保存失败：无法覆盖配置','error'); return false; }
     const chk=await exec(`wc -c < '${CONF}' 2>/dev/null`);
     if((parseInt((chk.stdout||'0').trim())||0)<=0){ toast('保存失败：配置写入为空','error'); return false; }
     exec(`(nohup sh '${MODDIR}/scripts/thermal_core.sh' '${MODDIR}' apply >/dev/null 2>&1 &) 2>/dev/null`);
-
+    
     logOp(`保存设置｜启用=${out.enabled?1:0} 默认=${out.default_mode} 充电=${out.charge_mode?1:0}/${out.charge_level} 息屏=${out.sleep_level} 游戏=${out.game_mode?1:0}/${out.game_level} 旁路温=${out.bypass_temp_on}/${out.bypass_temp_off} 旁路电=${out.bypass_level} 三倍速=${out.hyperos4?1:0} 功率=${out.power_on?1:0}/${out.power_mode}/${out.power_custom_w}`);
     settingsWriteBase={...out};
     settings={...settings,...out};

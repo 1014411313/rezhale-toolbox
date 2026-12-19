@@ -4,7 +4,7 @@
   "apkVersionCode": 5200,
   "date": "2026-12-19",
   "url": "",
-  "notes": "4.0.0：全新热炸了工具箱界面；五套明暗主题覆盖主页、场景、关于、电芯及弹窗；电芯剖面增加正反面材质细节；保留多机型 K5 温控、充电、电池与背屏能力。",
+  "notes": "4.0.0 测试版：全新热炸了工具箱界面；五套明暗主题覆盖主页、场景、关于、电芯及弹窗；电芯剖面增加正反面材质细节；保留多机型 K5 温控、充电、电池与背屏能力。",
   "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
   "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
   "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.0",

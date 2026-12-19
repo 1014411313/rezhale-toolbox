@@ -1275,7 +1275,7 @@ bt_flash_dtbo() {
     return 1
   fi
   _dev="/dev/block/by-name/dtbo_$_slot"
-  trap 'rm -f /data/local/tmp/rezhale_toolbox_dtbo_pad_install.img 2>/dev/null' EXIT INT TERM 2>/dev/null
+  trap 'rm -f /data/local/tmp/rezhaletoolbox_dtbo_pad_install.img 2>/dev/null' EXIT INT TERM 2>/dev/null
   [ -e "$_dev" ] || { bt_print "  !! 目标分区不存在: $_dev"; return 1; }
   _fsz=$(stat -c %s "$_img" 2>/dev/null)
   _dsz=$(blockdev --getsize64 "$_dev" 2>/dev/null)
@@ -1298,7 +1298,7 @@ bt_flash_dtbo() {
     echo "$(date '+%F %T') install_flash_ABORT no_blockdev slot=$_slot" >> "$_bk/manifest.txt" 2>/dev/null
     return 1
   elif [ "$_fsz" -lt "$_dsz" ]; then
-    _pad=/data/local/tmp/rezhale_toolbox_dtbo_pad_install.img
+    _pad=/data/local/tmp/rezhaletoolbox_dtbo_pad_install.img
     if cp -f "$_img" "$_pad" 2>/dev/null && truncate -s "$_dsz" "$_pad" 2>/dev/null && \
        [ "$(stat -c %s "$_pad" 2>/dev/null)" = "$_dsz" ]; then
       _src="$_pad"
@@ -1507,7 +1507,7 @@ bt_uninstall() {
   if grep -q '^dev_code=unsupported' "$BTCONF" 2>/dev/null; then
     return 0
   fi
-  _bk="/sdcard/Download/rezhale_toolbox_battery_uninstall_$(date +%Y%m%d_%H%M%S)"
+  _bk="/sdcard/Download/rezhaletoolbox_battery_uninstall_$(date +%Y%m%d_%H%M%S)"
   mkdir -p "$_bk" 2>/dev/null
   cp -f "$BTCONF" "$_bk/" 2>/dev/null
   for _f in direct_current_defaults direct_control_defaults last_real_cycle.txt fv_default fv_default_src pss_initial; do

@@ -20,13 +20,13 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "module"
 APP_ASSETS = ROOT / "ToolboxApp/androidApp/src/main/assets"
-APK_ENTRY = "app/rezhale_toolbox.apk"
+APK_ENTRY = "热炸了工具箱.apk"
 PACKAGE = "com.rezhale.toolbox"
 VERSION = "4.0.0"
 MODULE_CODE = "520"
 APK_CODE = "5200"
 PRODUCT = {
-    "id": "rezhale_toolbox",
+    "id": "rezhaletoolbox",
     "name": "热炸了工具箱",
     "version": VERSION,
     "versionCode": MODULE_CODE,

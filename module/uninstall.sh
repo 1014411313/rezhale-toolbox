@@ -6,7 +6,7 @@ case "$SELF" in
     *) MODDIR="." ;;
 esac
 case "$MODDIR" in
-    /data/adb/modules/rezhale_toolbox|/data/adb/modules_update/rezhale_toolbox) ;;
+    /data/adb/modules/rezhaletoolbox|/data/adb/modules_update/rezhaletoolbox) ;;
     *) printf '拒绝卸载非热炸了工具箱模块路径：%s\n' "$MODDIR" >&2; exit 1 ;;
 esac
 [ -f "$MODDIR/lib/common.sh" ] || exit 1
@@ -114,7 +114,7 @@ if [ -z "$THERMAL_PATH" ] || [ ! -d "$THERMAL_PATH" ]; then
 fi
 
 BK_MOD="$MODDIR/backup/thermal-config"
-BK_MIR="/data/adb/rezhale_toolbox_backup/thermal-config"
+BK_MIR="/data/adb/rezhaletoolbox_backup/thermal-config"
 
 BK=""
 tc_backup_valid "$BK_MOD" && BK="$BK_MOD"
@@ -211,8 +211,8 @@ else
     say "- 未安装 $APP_PKG，跳过"
 fi
 say " "
-rm -rf /data/adb/rezhale_toolbox_backup 2>/dev/null && say "- 已清理镜像备份 /data/adb/rezhale_toolbox_backup"
-rm -rf /data/local/tmp/rezhale_toolbox_diag_* /data/local/tmp/rezhale_toolbox_diag.out /data/local/tmp/rezhale_toolbox_diag.code /data/local/tmp/rezhale_toolbox_diag.pid /data/local/tmp/rezhale_toolbox_diag.lock /data/local/tmp/rezhale_toolbox_dtbo_pad*.img 2>/dev/null
+rm -rf /data/adb/rezhaletoolbox_backup 2>/dev/null && say "- 已清理镜像备份 /data/adb/rezhaletoolbox_backup"
+rm -rf /data/local/tmp/rezhaletoolbox_diag_* /data/local/tmp/rezhaletoolbox_diag.out /data/local/tmp/rezhaletoolbox_diag.code /data/local/tmp/rezhaletoolbox_diag.pid /data/local/tmp/rezhaletoolbox_diag.lock /data/local/tmp/rezhaletoolbox_dtbo_pad*.img 2>/dev/null
 say "- 已清理本模块诊断临时项；其他模块、旧备份与共享日志保持原状"
 say " "
 
@@ -222,13 +222,13 @@ rm -f "$MODDIR/state/thermal_list" "$MODDIR/thermal_list" "$MODDIR/切换log.log
 say "- 已清理运行态残留文件"
 
 case "$MODDIR" in
-    /data/adb/modules/rezhale_toolbox)
-        rm -rf /data/adb/modules_update/rezhale_toolbox 2>/dev/null
+    /data/adb/modules/rezhaletoolbox)
+        rm -rf /data/adb/modules_update/rezhaletoolbox 2>/dev/null
         find "$MODDIR" -mindepth 1 -maxdepth 1 ! -name 'uninstall.sh' -exec rm -rf {} + 2>/dev/null
         sync 2>/dev/null
         say "[OK] 已清理新模块目录内容：$MODDIR（目录由 Root 管理器移除）"
         ;;
-    /data/adb/modules_update/rezhale_toolbox)
+    /data/adb/modules_update/rezhaletoolbox)
         find "$MODDIR" -mindepth 1 -maxdepth 1 ! -name 'uninstall.sh' -exec rm -rf {} + 2>/dev/null
         sync 2>/dev/null
         say "[OK] 已清理新模块更新目录内容：$MODDIR（目录由 Root 管理器移除）"

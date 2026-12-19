@@ -70,9 +70,7 @@ async function readApkLabel(apk) {
 }
 const ksu = {exec(command, options, callbackName) {
   execCalls.push(command);
-  const parsedOptions = JSON.parse(options);
-  equal(parsedOptions.timeout, 20000, 'Root 桥接传递前端命令超时');
-  equal(parsedOptions.maxOutput, 0, 'Root 桥接默认输出限制');
+  equal(options, '{}', '所有桥接参数均为原格式');
   let reply = [0, '', ''];
   if (command.includes('pm list packages')) {
     const sys = /pm list packages -f/.test(command);

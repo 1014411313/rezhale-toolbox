@@ -13,7 +13,7 @@ const uiHtml = await readFile(new URL('../module/assets/ui/index.html', import.m
 const PROFILE_RISK_TEXT = uiHtml.match(/const PROFILE_RISK_TEXT\s*=\s*'([^']+)'/)?.[1];
 assert(PROFILE_RISK_TEXT, '从正式父页读取非空档案风险确认原文');
 const fixtureViewRequests = [];
-const moduleId = 'rezhale_toolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0';
+const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0';
 const moddir = '/data/adb/modules/' + moduleId;
 const diagArchive = moduleId + '_diag_fixture.tar.gz';
 const diagPathPrefix = '/sdcard/Download/' + moduleId + '_diag_';
@@ -148,7 +148,7 @@ async function splashButton(selector, label) {
 async function clickSplash(selector, label, times=1) {
   const point=await splashButton(selector,label);
   await evaluate(`__fixture.armWakeCloseWatch()`);
-  for(let i=0;i<times;i++){
+  for(let i=0;i<times;i++){  
     await command('Input.dispatchMouseEvent',{type:'mousePressed',x:point.x,y:point.y,button:'left',buttons:1,clickCount:1});
     await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x,y:point.y,button:'left',buttons:0,clickCount:1});
   }
@@ -371,7 +371,7 @@ const injection = `(() => {
   let uninstallOut='';
   const externalLaunches=[];
   const profileDefault='poll_interval=3\\nfg_scan_interval=10\\nrestart_cooldown=6\\nenable_guard=1\\ntemp_guard=600\\nlock_conf=1\\ncharge_node=\\n';
-  files.set('/data/adb/modules/rezhale_toolbox/assets/profiles/default.conf',profileDefault);
+  files.set('/data/adb/modules/rezhaletoolbox/assets/profiles/default.conf',profileDefault);
   const persistFiles=()=>storageSet('__home_integration_files',JSON.stringify([...files]));
   const applyCalls = [];
   const matchPath = (command, token) => command.match(new RegExp(token + " '([^']+)'"))?.[1];
@@ -431,19 +431,19 @@ const injection = `(() => {
       taskEvents.push({kind:'diagnose-start',command});
       diagStarted=true;
       if(moduleDiagnosisOutcome==='nonzero'){diagOut='=== 启动诊断 ===\\n失败输出\\n';diagCode='1';}
-      else{diagOut='=== 启动诊断 ===\\n模拟采集日志\\n - 已保存: /sdcard/Download/rezhale_toolbox_diag_20261217_200000.tar.gz\\n';diagCode='0';}
+      else{diagOut='=== 启动诊断 ===\\n模拟采集日志\\n - 已保存: /sdcard/Download/rezhaletoolbox_diag_20261217_200000.tar.gz\\n';diagCode='0';}
       return '';
     }
-    if(command.includes('rezhale_toolbox_diag.out')&&command.includes('tail -n 240'))return diagOut;
-    if(command.includes('rezhale_toolbox_diag.code')&&command.startsWith('cat '))return diagCode;
-    if(command.includes('rezhale_toolbox_diag.out')&&command.includes('__RUN__'))return diagStarted?'__RUN__':'';
+    if(command.includes('rezhaletoolbox_diag.out')&&command.includes('tail -n 240'))return diagOut;
+    if(command.includes('rezhaletoolbox_diag.code')&&command.startsWith('cat '))return diagCode;
+    if(command.includes('rezhaletoolbox_diag.out')&&command.includes('__RUN__'))return diagStarted?'__RUN__':'';
     if(command.includes('diagnose.sh')&&!command.includes('diagnose_start.sh')){taskEvents.push({kind:'diagnose-direct',command});return '';}
     if(command.includes("nohup sh '")&&command.includes('/uninstall.sh')){
       taskEvents.push({kind:'uninstall-start',command});
       uninstallOut=moduleUninstallOutcome==='failure'?'卸载开始\\n流程失败\\n':'卸载开始\\n===== 卸载完成，重启后全部生效 =====\\n';
       return '';
     }
-    if(command.includes('rezhale_toolbox_uninstall.out')&&command.startsWith('cat '))return uninstallOut;
+    if(command.includes('rezhaletoolbox_uninstall.out')&&command.startsWith('cat '))return uninstallOut;
     if(command.includes('am start -a android.intent.action.VIEW')){
       externalLaunches.push(command);
       taskEvents.push({kind:'external-launch',command});
@@ -481,7 +481,7 @@ const injection = `(() => {
       return gate.wait.then(() => { gate.pending--; return JSON.stringify(settings); });
     }
     if (command.includes(${JSON.stringify(moddir + '/module.prop')})) return ${JSON.stringify(moduleProp)};
-    if (command.includes('pm list packages') && command.includes('.rezhale_toolbox_applist.txt')) {
+    if (command.includes('pm list packages') && command.includes('.rezhaletoolbox_applist.txt')) {
       const tab=String.fromCharCode(9),newline=String.fromCharCode(10);
       const userApps=['com.fixture.picker.game'+tab+'Fixture Game','com.fixture.picker.other'+tab+'Fixture Other'].join(newline)+newline;
       return command.includes('pm list packages -3') ? userApps : userApps+'com.fixture.picker.system'+tab+'Fixture System'+newline;
@@ -615,8 +615,8 @@ const injection = `(() => {
     setBatterySupported(value) { batteryFixture.dev_code=value?'fixture':'unsupported'; },
     seedBattery(value) { Object.assign(batteryFixture,value); },
     get profileFiles() { return Object.fromEntries([...files].filter(([k])=>k.includes('/assets/profiles/'))); },
-    get riskMarker() { return files.get('/data/adb/modules/rezhale_toolbox/assets/ui/.1') || null; },
-    setProfileFile(model,text) { const p='/data/adb/modules/rezhale_toolbox/assets/profiles/'+(model==='default'?'default.conf':model+'.conf'); files.set(p,text); persistFiles(); },
+    get riskMarker() { return files.get('/data/adb/modules/rezhaletoolbox/assets/ui/.1') || null; },
+    setProfileFile(model,text) { const p='/data/adb/modules/rezhaletoolbox/assets/profiles/'+(model==='default'?'default.conf':model+'.conf'); files.set(p,text); persistFiles(); },
     failProfileMarker() { profileMarkerFail=true; },
     failProfileWrite() { profileWriteFail=true; },
     setModuleDiagnosisOutcome(value) { moduleDiagnosisOutcome=String(value); },
@@ -1464,7 +1464,7 @@ try {
   await revealR1('#sceneProfileEntry');
   await clickR1('#sceneProfileEntry');
   const profileModel='fixture-model';
-  const profilePath='/data/adb/modules/rezhale_toolbox/assets/profiles/fixture-model.conf';
+  const profilePath='/data/adb/modules/rezhaletoolbox/assets/profiles/fixture-model.conf';
   const initialProfileText='poll_interval=3\nfg_scan_interval=10\nrestart_cooldown=6\nenable_guard=1\ntemp_guard=600\nlock_conf=1\ncharge_node=\nfuture_profile_key=keep-me\n';
   const profileOverviewRows=()=>evaluate(`(()=>Object.fromEntries(['profileOverviewPoll','profileOverviewForeground','profileOverviewCooldown','profileOverviewGuard','profileOverviewGuardTemp','profileOverviewLock','profileOverviewChargeNode'].map(id=>[id,document.getElementById(id)?.innerText?.trim()||''])))()`);
   const profileFiles=()=>evaluate(`__fixture.profileFiles`);
@@ -1803,7 +1803,7 @@ try {
   await waitFor(`document.body.innerText.includes('未生成诊断包')&&document.body.innerText.includes('失败输出')`,'F22 九步诊断失败不宣称成功');
   const moduleFailureText=await taskText();
   assert.equal(moduleFailureText.includes('模拟'),false,'F22 九步诊断失败不显示模拟');
-  assert.equal(moduleFailureText.includes('/sdcard/Download/rezhale_toolbox_diag_'),false,'F22 失败时不展示诊断包保存路径');
+  assert.equal(moduleFailureText.includes('/sdcard/Download/rezhaletoolbox_diag_'),false,'F22 失败时不展示诊断包保存路径');
   assert.equal(await evaluate(`__fixture.taskEvents.some(e=>e.kind==='diagnose-start'&&e.command.includes('diagnose_start.sh'))`),true,'F22 九步失败调用真实 diagnose_start.sh');
   await clickVisibleText('button','关闭','F22 关闭九步失败结果');
   await waitForAbout('F22 关闭九步失败结果回关于页');
@@ -1812,8 +1812,8 @@ try {
   await waitForVisibleLayer('开始打包','F22 九步成功确认');
   await evaluate(`__fixture.setModuleDiagnosisOutcome('success')`);
   await clickVisibleText('button','开始打包','F22 启动九步成功诊断');
-  await waitFor(`document.body.innerText.includes('已生成诊断包')&&document.body.innerText.includes('rezhale_toolbox_diag_20261217_200000.tar.gz')`,'F22 九步诊断成功并展示真实保存路径');
-  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes('tail -n 240 /data/local/tmp/rezhale_toolbox_diag.out'))`),true,'F22 九步诊断轮询真实输出文件');
+  await waitFor(`document.body.innerText.includes('已生成诊断包')&&document.body.innerText.includes('rezhaletoolbox_diag_20261217_200000.tar.gz')`,'F22 九步诊断成功并展示真实保存路径');
+  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes('tail -n 240 /data/local/tmp/rezhaletoolbox_diag.out'))`),true,'F22 九步诊断轮询真实输出文件');
   await clickVisibleText('button','完成','F22 关闭九步成功结果');
   await waitForAbout('F22 关闭九步成功结果回关于页');
   await openMaintenance('F22 维护层入口');
@@ -1841,7 +1841,7 @@ try {
   assert(uninstallResult.includes('停止核心 → 还原原厂温控 → 卸载配套 APK'),'F23 卸载进度明确真实脚本阶段');
   assert.equal(uninstallResult.includes('流程预览'),false,'F23 不再显示模拟预览描述');
   assert.equal(await evaluate(`__fixture.taskEvents.some(e=>e.kind==='uninstall-start'&&e.command.includes('/uninstall.sh'))`),true,'F23 调用真实 uninstall.sh');
-  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes("cat '/data/local/tmp/rezhale_toolbox_uninstall.out'"))`),true,'F23 轮询新命名卸载输出文件');
+  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes("cat '/data/local/tmp/rezhaletoolbox_uninstall.out'"))`),true,'F23 轮询新命名卸载输出文件');
   await clickVisibleText('button','关闭','F23 关闭卸载结果');
   await waitForAbout('F23 关闭结果后返回关于页');
   assert.equal(await evaluate(`__fixture.taskEvents.filter(e=>e.kind==='uninstall-start').length`),1,'F23 仅完成一次真实卸载流程');

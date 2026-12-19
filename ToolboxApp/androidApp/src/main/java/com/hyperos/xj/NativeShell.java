@@ -13,8 +13,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -22,10 +22,8 @@ import java.util.regex.Pattern;
 
 public final class NativeShell {
 
-    private static final long DEFAULT_TIMEOUT_MS = 15_000L;
-    private static final long MAX_TIMEOUT_MS = 60_000L;
-    private static final int DEFAULT_OUTPUT_BYTES = 64 * 1024;
-    private static final int MAX_OUTPUT_BYTES = 6 * 1024 * 1024;
+    private static final long TIMEOUT_MS = 15_000L;
+    private static final int MAX_OUTPUT = 64 * 1024;
     private static final Pattern CALLBACK_ID = Pattern.compile("cb_[A-Za-z0-9_]+");
     private static final String[] SU_PATHS = {
             "su", "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su"
@@ -34,7 +32,7 @@ public final class NativeShell {
     private final Activity activity;
     private final WebView web;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(
-            4, 4, 30L, TimeUnit.SECONDS, new ArrayBlockingQueue<>(32), runnable -> {
+            0, 4, 30L, TimeUnit.SECONDS, new SynchronousQueue<>(), runnable -> {
                 Thread thread = new Thread(runnable, "xj-native-shell");
                 thread.setDaemon(true);
                 return thread;
@@ -46,28 +44,23 @@ public final class NativeShell {
     }
 
     @JavascriptInterface
-    public void exec(String cmd, String cbid, long timeoutMs, int maxOutputBytes) {
+    public void exec(String cmd, String cbid) {
         if (cbid == null || !CALLBACK_ID.matcher(cbid).matches()) return;
         if (cmd == null || cmd.trim().isEmpty() || cmd.indexOf('\0') >= 0) {
             reply(cbid, 22, "", "命令为空或包含无效字符");
             return;
         }
-        long boundedTimeout = timeoutMs <= 0 ? DEFAULT_TIMEOUT_MS
-                : Math.max(1_000L, Math.min(timeoutMs, MAX_TIMEOUT_MS));
-        int boundedOutput = maxOutputBytes <= 0 ? DEFAULT_OUTPUT_BYTES
-                : Math.max(DEFAULT_OUTPUT_BYTES, Math.min(maxOutputBytes, MAX_OUTPUT_BYTES));
-        final long deadline = SystemClock.elapsedRealtime() + boundedTimeout;
+        final long deadline = SystemClock.elapsedRealtime() + TIMEOUT_MS;
         try {
-            workers.execute(() -> runCommand(cmd, cbid, deadline, boundedTimeout, boundedOutput));
+            workers.execute(() -> runCommand(cmd, cbid, deadline));
         } catch (RejectedExecutionException e) {
             reply(cbid, 16, "", "命令执行繁忙，请稍后重试");
         }
     }
 
-    private void runCommand(String cmd, String cbid, long deadline, long timeoutMs, int maxOutputBytes) {
+    private void runCommand(String cmd, String cbid, long deadline) {
         ByteArrayOutputStream stdout = new ByteArrayOutputStream();
         ByteArrayOutputStream stderr = new ByteArrayOutputStream();
-        boolean[] outputTruncated = {false};
         Process process = null;
         int errno = -1;
         String error = "";
@@ -80,11 +73,11 @@ public final class NativeShell {
             while (true) {
                 if (SystemClock.elapsedRealtime() >= deadline) {
                     errno = 124;
-                    error = "命令执行超时（" + timeoutMs + " 毫秒）";
+                    error = "命令执行超时（15 秒）";
                     break;
                 }
-                boolean readOut = drain(out, stdout, maxOutputBytes, outputTruncated, buffer);
-                boolean readErr = drain(err, stderr, DEFAULT_OUTPUT_BYTES, null, buffer);
+                boolean readOut = drain(out, stdout, buffer);
+                boolean readErr = drain(err, stderr, buffer);
                 try {
                     int exitCode = process.exitValue();
                     if (!readOut && !readErr) {
@@ -100,7 +93,7 @@ public final class NativeShell {
             }
         } catch (TimeoutException e) {
             errno = 124;
-            error = "命令执行超时（" + timeoutMs + " 毫秒）";
+            error = "命令执行超时（15 秒）";
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             errno = 130;
@@ -115,17 +108,12 @@ public final class NativeShell {
                 closeQuietly(process.getErrorStream());
             }
         }
-        if (outputTruncated[0]) {
-            errno = 75;
-            error = "命令输出超过允许上限";
-            stdout.reset();
-        }
         String out = new String(stdout.toByteArray(), StandardCharsets.UTF_8);
         String err = new String(stderr.toByteArray(), StandardCharsets.UTF_8);
         if (!error.isEmpty()) {
             byte[] message = ((err.isEmpty() ? "" : "\n") + error)
                     .getBytes(StandardCharsets.UTF_8);
-            stderr.write(message, 0, Math.min(message.length, Math.max(0, DEFAULT_OUTPUT_BYTES - stderr.size())));
+            stderr.write(message, 0, Math.min(message.length, MAX_OUTPUT - stderr.size()));
             err = new String(stderr.toByteArray(), StandardCharsets.UTF_8);
         }
         reply(cbid, errno, out, err);
@@ -144,15 +132,14 @@ public final class NativeShell {
         throw failure == null ? new IOException("su unavailable") : failure;
     }
 
-    private static boolean drain(InputStream input, ByteArrayOutputStream output, int maxBytes,
-                                 boolean[] truncated, byte[] buffer) throws IOException {
+    private static boolean drain(InputStream input, ByteArrayOutputStream output, byte[] buffer)
+            throws IOException {
         int available = input.available();
         if (available <= 0) return false;
         int count = input.read(buffer, 0, Math.min(available, buffer.length));
         if (count <= 0) return false;
-        int room = maxBytes - output.size();
+        int room = MAX_OUTPUT - output.size();
         if (room > 0) output.write(buffer, 0, Math.min(count, room));
-        if (truncated != null && count > Math.max(0, room)) truncated[0] = true;
         return true;
     }
 

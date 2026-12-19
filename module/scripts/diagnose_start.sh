@@ -7,7 +7,7 @@ case "$SELF" in
     *) MODDIR="." ;;
 esac
 TMPDIR=/data/local/tmp
-PREFIX=rezhale_toolbox_diag
+PREFIX=rezhaletoolbox_diag
 OUT="$TMPDIR/$PREFIX.out"
 CODE="$TMPDIR/$PREFIX.code"
 PID="$TMPDIR/$PREFIX.pid"

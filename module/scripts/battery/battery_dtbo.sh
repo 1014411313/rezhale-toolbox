@@ -203,7 +203,7 @@ do_flash() {
   _src="$f"
   _used_pad=0
   if [ -n "$dsz" ] && [ -n "$fsz" ] && [ "$fsz" -lt "$dsz" ]; then
-    _pad=/data/local/tmp/rezhale_toolbox_dtbo_pad.img
+    _pad=/data/local/tmp/rezhaletoolbox_dtbo_pad.img
     if cp -f "$f" "$_pad" 2>/dev/null && truncate -s "$dsz" "$_pad" 2>/dev/null && \
        [ "$(stat -c %s "$_pad" 2>/dev/null)" = "$dsz" ]; then
       _src="$_pad"

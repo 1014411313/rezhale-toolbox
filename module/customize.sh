@@ -145,7 +145,7 @@ for c in /data/vendor/thermal/config /data/thermal/config /data/vendor/thermal/t
 done
 
 BK_MOD="$MODPATH/backup/thermal-config"
-BK_MIR="/data/adb/rezhale_toolbox_backup/thermal-config"
+BK_MIR="/data/adb/rezhaletoolbox_backup/thermal-config"
 
 frame_mid
 
@@ -198,7 +198,7 @@ else
     [ -s "$MODPATH/assets/defaults/default_settings.full.json" ] && cp -f "$MODPATH/assets/defaults/default_settings.full.json" "$MODPATH/config/default_settings.json" 2>/dev/null
 fi
 
-APK="$MODPATH/app/rezhale_toolbox.apk"
+APK="$MODPATH/热炸了工具箱.apk"
 APP_PKG=com.rezhale.toolbox
 APK_INSTALL_REASON=""
 APK_INSTALL_FAILED=0
@@ -249,7 +249,7 @@ if [ -f "$APK" ]; then
 else
     APK_INSTALL_FAILED=1
     frame_mid
-    print " [!] 未找到 app/rezhale_toolbox.apk，控制台未安装"
+    print " [!] 未找到 热炸了工具箱.apk，控制台未安装"
 fi
 
 CONFDIR="$MODPATH/config"
@@ -395,7 +395,7 @@ else
     print " [!] 温控目录当前不可写（开机后由核心修复）"
 fi
 
-if [ -f "$MODPATH/app/rezhale_toolbox.apk" ]; then
+if [ -f "$MODPATH/热炸了工具箱.apk" ]; then
     print " [OK] 控制台安装包"
 else
     print " [!] 缺少控制台安装包"

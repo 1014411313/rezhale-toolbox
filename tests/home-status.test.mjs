@@ -74,9 +74,7 @@ function writeJsonToPath(json){ written=JSON.parse(json);return {ok:!failWrite};
 const ksu = {
   exec(command, options, callbackName) {
     execCalls.push(command);
-    const parsedOptions = JSON.parse(options);
-    check(parsedOptions.timeout === 20000, 'exec 参数传递默认超时');
-    check(parsedOptions.maxOutput === 0, 'exec 参数传递默认输出限制');
+    check(options === '{}', 'exec 参数保持原格式');
     if(command.includes('status.json')){
       const combined=command.includes('__HT_BATTERY__');
       const stdout=combined?[(statusReply.errno===0?statusReply.stdout:''),'__HT_BATTERY__',hardwareReply?.stdout||''].join('\\n').trim():statusReply.stdout;
@@ -85,7 +83,7 @@ const ksu = {
       if(holdStatus)pendingStatus.push(send);else setTimeout(send,0);
       return;
     }
-    const reply = command.includes('/sys/class/power_supply/battery/') ? (hardwareReply||{errno:-1,stdout:'',stderr:'not found'}) : command.includes('module.prop') ? moduleReply : (command.includes('/assets/profiles/fixture-model.conf')&&command.includes('echo yes')) ? {errno:0,stdout:'yes',stderr:''} : (command.startsWith("cat '/data/adb/modules/rezhale_toolbox/assets/profiles/fixture-model.conf'")) ? {errno:0,stdout:profileReply,stderr:''} : command.includes('/assets/profiles/default.conf') ? {errno:0,stdout:'poll_interval=3\\nfg_scan_interval=10\\nrestart_cooldown=6\\nenable_guard=1\\ntemp_guard=600\\nlock_conf=1\\ncharge_node=\\n',stderr:''} : {errno:0,stdout:command.startsWith('head ')?'{':command.startsWith('mv ')?'__OK__':'100',stderr:''};
+    const reply = command.includes('/sys/class/power_supply/battery/') ? (hardwareReply||{errno:-1,stdout:'',stderr:'not found'}) : command.includes('module.prop') ? moduleReply : (command.includes('/assets/profiles/fixture-model.conf')&&command.includes('echo yes')) ? {errno:0,stdout:'yes',stderr:''} : (command.startsWith("cat '/data/adb/modules/rezhaletoolbox/assets/profiles/fixture-model.conf'")) ? {errno:0,stdout:profileReply,stderr:''} : command.includes('/assets/profiles/default.conf') ? {errno:0,stdout:'poll_interval=3\\nfg_scan_interval=10\\nrestart_cooldown=6\\nenable_guard=1\\ntemp_guard=600\\nlock_conf=1\\ncharge_node=\\n',stderr:''} : {errno:0,stdout:command.startsWith('head ')?'{':command.startsWith('mv ')?'__OK__':'100',stderr:''};
     setTimeout(() => window[callbackName](reply.errno, reply.stdout, reply.stderr), 0);
   }
 };

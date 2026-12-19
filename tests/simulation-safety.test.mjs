@@ -95,15 +95,15 @@ assert.match(moduleDiagnosisEntry, /ensureRoot\s*\(/,'F22 模块诊断前检查 
 assert.match(moduleDiagnosisEntry, /scripts\/diagnose\.sh/,'F22 确认文案说明真实 diagnose.sh');
 assert.match(moduleDiagnosis, /ensureRoot\s*\(/,'F22 九步诊断前检查 Root');
 assert.match(moduleDiagnosis, /diagnose_start\.sh/,'F22 九步诊断启动真实 diagnose_start.sh');
-assert.match(moduleDiagnosis, /rezhale_toolbox_diag\.out/,'F22 读取新命名诊断输出文件');
-assert.match(moduleDiagnosis, /rezhale_toolbox_diag\.code/,'F22 读取新命名退出码文件');
+assert.match(moduleDiagnosis, /rezhaletoolbox_diag\.out/,'F22 读取新命名诊断输出文件');
+assert.match(moduleDiagnosis, /rezhaletoolbox_diag\.code/,'F22 读取新命名退出码文件');
 assert.doesNotMatch(moduleDiagnosis, /HX_diag|HyperOS_XJ/,'F22 不得读写旧诊断日志/包名');
 assert.doesNotMatch(html, /\b(?:tar\s+[^\n]*\/sdcard\/Download|(?:exec|ksu\.exec)\s*\([^\n]*\/sdcard\/Download)/, 'F22 页面本身不生成下载诊断包');
 
 assert.match(uninstall, /uninstall\.sh/,'F23 确认提示说明真实 uninstall.sh');
 assert.match(uninstallRun, /ensureRoot\s*\(/,'F23 卸载脚本前检查 Root');
 assert.match(uninstallRun, /nohup sh '\$\{MODDIR\}\/uninstall\.sh'/,'F23 卸载实际启动新模块 uninstall.sh');
-assert.match(uninstallRun, /rezhale_toolbox_uninstall\.out/,'F23 轮询新命名卸载输出');
+assert.match(uninstallRun, /rezhaletoolbox_uninstall\.out/,'F23 轮询新命名卸载输出');
 assert.doesNotMatch(uninstall, /流程预览|模拟/,'F23 卸载确认不再宣称模拟');
 assert.doesNotMatch(html, /HX_uninstall|HyperOS_XJ_uninstall\.log|\/data\/local\/tmp\/HX_diag/,'F22/F23 不得使用旧任务日志路径');
 

@@ -367,9 +367,7 @@ public class MainActivity extends Activity {
                 + "\"><script>(function(){window.ksu=window.ksu||{};"
                 + "window.ksu.exec=function(cmd,opts,cb){var id=typeof cb==='function'?"
                 + "'cb_'+Date.now()+'_'+Math.random().toString(36).slice(2):cb;"
-                + "var o={};try{o=typeof opts==='string'?JSON.parse(opts):(opts||{});}catch(e){}"
-                + "if(typeof cb==='function')window[id]=cb;try{NativeShell.exec(String(cmd),id,"
-                + "Number(o.timeout)||15000,Number(o.maxOutput)||65536);}"
+                + "if(typeof cb==='function')window[id]=cb;try{NativeShell.exec(String(cmd),id);}"
                 + "catch(e){if(typeof window[id]==='function')window[id](-1,'','NativeShell: '+e);}};})();"
                 + "</script>";
         return html.substring(0, insert) + shim + html.substring(insert);

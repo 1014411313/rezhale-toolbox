@@ -13,7 +13,7 @@ esac
 CONFDIR="$MODDIR/config"
 OUTDIR=/sdcard/Download
 TS=$(date +%Y%m%d_%H%M%S)
-WORK=/data/local/tmp/rezhale_toolbox_diag_${TS}_$$
+WORK=/data/local/tmp/rezhaletoolbox_diag_${TS}_$$
 OUT=""
 
 frame_mid() { printf '%s\n' "------------------------------------------"; }
@@ -35,11 +35,11 @@ sanitize() {
 }
 
 mkdir -p "$OUTDIR" 2>/dev/null
-if ! touch "$OUTDIR/.rezhale_toolbox_diag_write" 2>/dev/null; then
+if ! touch "$OUTDIR/.rezhaletoolbox_diag_write" 2>/dev/null; then
     OUTDIR=/data/local/tmp
 fi
-rm -f "$OUTDIR/.rezhale_toolbox_diag_write" 2>/dev/null
-OUT="$OUTDIR/rezhale_toolbox_diag_$TS.tar.gz"
+rm -f "$OUTDIR/.rezhaletoolbox_diag_write" 2>/dev/null
+OUT="$OUTDIR/rezhaletoolbox_diag_$TS.tar.gz"
 
 mkdir -p "$WORK/log" "$WORK/thermal" "$WORK/config" "$WORK/battery" 2>/dev/null
 if [ ! -d "$WORK" ]; then
@@ -160,7 +160,7 @@ printf ' - 电池解容诊断已采集\n'
 step 7 "采集运行状态"
 {
     printf '=== 模块相关进程 ===\n'
-    ps -A 2>/dev/null | grep -E 'thermal|mi_thermald|rezhale_toolbox' | grep -v grep
+    ps -A 2>/dev/null | grep -E 'thermal|mi_thermald|rezhaletoolbox' | grep -v grep
     printf '\n=== 负载 TOP10 ===\n'
     if command -v top >/dev/null 2>&1; then top -b -n 1 -m 10 2>/dev/null; fi
 } > "$WORK/进程状态.txt" 2>/dev/null
@@ -183,7 +183,7 @@ step 7 "采集运行状态"
 } > "$WORK/battery.txt" 2>/dev/null
 
 dmesg 2>/dev/null | tail -n 200 | sanitize > "$WORK/dmesg_tail.txt" 2>/dev/null
-logcat -d -t 400 2>/dev/null | grep -iE 'thermal|mi_thermald|rezhale_toolbox' \
+logcat -d -t 400 2>/dev/null | grep -iE 'thermal|mi_thermald|rezhaletoolbox' \
     | tail -n 200 | sanitize > "$WORK/logcat_tail.txt" 2>/dev/null
 
 ls -l "$MODDIR" > "$WORK/module_files.txt" 2>/dev/null

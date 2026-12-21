@@ -13,11 +13,11 @@ const uiHtml = await readFile(new URL('../module/assets/ui/index.html', import.m
 const PROFILE_RISK_TEXT = uiHtml.match(/const PROFILE_RISK_TEXT\s*=\s*'([^']+)'/)?.[1];
 assert(PROFILE_RISK_TEXT, '从正式父页读取非空档案风险确认原文');
 const fixtureViewRequests = [];
-const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.1';
+const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0';
 const moddir = '/data/adb/modules/' + moduleId;
 const diagArchive = moduleId + '_diag_fixture.tar.gz';
 const diagPathPrefix = '/sdcard/Download/' + moduleId + '_diag_';
-const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=521\n`;
+const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=522\n`;
 assert(uiHtml.includes(`const MODDIR='${moddir}'`), '正式父页使用独立模块目录');
 assert(uiHtml.includes(packageName), '正式父页 Root 授权提示指向新 Android 包名');
 const initialSettings = {

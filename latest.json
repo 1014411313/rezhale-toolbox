@@ -1,12 +1,12 @@
 {
-  "version": "4.0.1",
-  "versionCode": 521,
-  "apkVersionCode": 5210,
+  "version": "4.0.0",
+  "versionCode": 522,
+  "apkVersionCode": 5220,
   "date": "2026-12-21",
   "url": "",
-  "notes": "4.0.1 测试版：DTBO 识别扩展至 22 款，软件层电池控制仍为 15 款。保留安装时音量键确认，启动分区未知或前后不一致时跳过刷入。更新公版 PPS 集成与卸载恢复。真机效果待验证。",
-  "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.1/rezhale_toolbox_v4.0.1.zip",
-  "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.1/rezhale_toolbox_v4.0.1.zip",
-  "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.1",
-  "release_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/tag/v4.0.1"
+  "notes": "热炸了工具箱 4.0.0 正式版：包含返回键修复、欢迎页气泡连续性修复、界面材质与状态栏/安全区修复，以及 DTBO 识别扩展和公版 PPS 集成。真机功耗与分区效果仍需按机型确认。",
+  "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
+  "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
+  "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.0",
+  "release_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/tag/v4.0.0"
 }

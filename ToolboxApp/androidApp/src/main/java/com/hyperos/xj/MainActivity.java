@@ -2,12 +2,16 @@ package com.hyperos.xj;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.graphics.Color;
-import android.net.Uri;
+import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -49,6 +53,14 @@ public class MainActivity extends Activity {
     private NativeShell nativeShell;
     private XjBridge bridge;
     private String pendingKind = "image";
+    private int insetTop;
+    private int insetRight;
+    private int insetBottom;
+    private int insetLeft;
+    private boolean pageReady;
+    private Boolean pageDark;
+    private Object backCallback;
+    private boolean backPending;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,12 +70,17 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
-        getWindow().setStatusBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         setContentView(web);
+        applyEdgeToEdge();
+        if (Build.VERSION.SDK_INT >= 33) {
+            android.window.OnBackInvokedCallback callback = () -> handleBackPressed();
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            backCallback = callback;
+        }
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -80,19 +97,20 @@ public class MainActivity extends Activity {
         }
 
         web.setOnApplyWindowInsetsListener((view, insets) -> {
-            int top;
-            int bottom;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                android.graphics.Insets bars = insets.getInsets(
-                        android.view.WindowInsets.Type.systemBars()
-                                | android.view.WindowInsets.Type.displayCutout());
-                top = bars.top;
-                bottom = bars.bottom;
+                Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout());
+                insetTop = bars.top;
+                insetRight = bars.right;
+                insetBottom = bars.bottom;
+                insetLeft = bars.left;
             } else {
-                top = insets.getSystemWindowInsetTop();
-                bottom = insets.getSystemWindowInsetBottom();
+                insetTop = insets.getSystemWindowInsetTop();
+                insetRight = insets.getSystemWindowInsetRight();
+                insetBottom = insets.getSystemWindowInsetBottom();
+                insetLeft = insets.getSystemWindowInsetLeft();
             }
-            view.setPadding(0, top, 0, bottom);
+            applyPageInsets();
             return insets;
         });
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -118,6 +136,112 @@ public class MainActivity extends Activity {
                     "<!doctype html><meta charset=\"utf-8\"><title>加载失败</title><p>本地页面资源缺失。</p>",
                     "text/html", "UTF-8", null);
         }
+    }
+
+    private boolean isAppThemeDark() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            android.util.TypedValue value = new android.util.TypedValue();
+            if (getTheme().resolveAttribute(android.R.attr.isLightTheme, value, true)) {
+                return value.data == 0;
+            }
+        }
+        return false;
+    }
+
+    private void applyEdgeToEdge() {
+        Window window = getWindow();
+        boolean systemDark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        // WebView 在深色宿主主题下可能把浅色网页算法渲染成暗色，图标需随实际渲染变白。
+        boolean dark = isAppThemeDark() || systemDark || Boolean.TRUE.equals(pageDark);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            window.getDecorView().setSystemUiVisibility(flags);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setStatusBarContrastEnforced(false);
+                window.setNavigationBarContrastEnforced(false);
+            }
+        }
+        setSystemBarIconStyle(dark);
+    }
+
+    private void setSystemBarIconStyle(boolean dark) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            controller.setSystemBarsAppearance(dark ? 0 : mask, mask);
+        } else {
+            View decor = getWindow().getDecorView();
+            int flags = decor.getSystemUiVisibility();
+            int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                mask |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            flags &= ~mask;
+            if (!dark) flags |= mask;
+            decor.setSystemUiVisibility(flags);
+        }
+    }
+
+    public void setPageDark(final boolean dark) {
+        runOnUiThread(() -> {
+            if (pageDark != null && pageDark == dark) return;
+            pageDark = dark;
+            applyEdgeToEdge();
+        });
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyEdgeToEdge();
+    }
+
+    private void applyPageInsets() {
+        if (web == null || !pageReady) return;
+        // WindowInsets 是物理像素，WebView 的 CSS px 需要按屏幕密度换算。
+        float density = getResources().getDisplayMetrics().density;
+        String top = Math.round(insetTop / density) + "px";
+        String right = Math.round(insetRight / density) + "px";
+        String bottom = Math.round(insetBottom / density) + "px";
+        String left = Math.round(insetLeft / density) + "px";
+        String values = "s.setProperty('--native-safe-top','" + top + "');"
+                + "s.setProperty('--native-safe-right','" + right + "');"
+                + "s.setProperty('--native-safe-bottom','" + bottom + "');"
+                + "s.setProperty('--native-safe-left','" + left + "');";
+        String barSync = "if(!window.__rezhaleBarSync){"
+                + "window.__rezhaleBarSync=function(){"
+                + "var dark=false;try{dark=window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){}"
+                + "try{var cs=getComputedStyle(document.documentElement);"
+                + "if((cs.colorScheme||'').trim()==='dark')dark=true;"
+                + "if(!dark){var v=cs.getPropertyValue('--bg').trim();"
+                + "if(/^#[0-9a-f]{6}$/i.test(v)){"
+                + "var r=parseInt(v.slice(1,3),16),g=parseInt(v.slice(3,5),16),b=parseInt(v.slice(5,7),16);"
+                + "if(0.299*r+0.587*g+0.114*b<128)dark=true;}}}catch(e){}"
+                + "try{if(window.NativeShell&&window.NativeShell.setPageDark)window.NativeShell.setPageDark(dark);}catch(e){}"
+                + "};try{var mq=window.matchMedia('(prefers-color-scheme: dark)');"
+                + "if(mq.addEventListener)mq.addEventListener('change',window.__rezhaleBarSync);"
+                + "else if(mq.addListener)mq.addListener(window.__rezhaleBarSync);}catch(e){}"
+                + "}try{window.__rezhaleBarSync();}catch(e){}";
+        String script = "(function(){var d=document.documentElement;if(!d)return;var s=d.style;"
+                + values + barSync
+                + "try{window.dispatchEvent(new Event('nativeinsets'));}catch(e){}"
+                + "try{var f=document.getElementById('homeCell');"
+                + "var c=f&&f.contentDocument&&f.contentDocument.documentElement;"
+                + "if(c){var s=c.style;" + values + "}}catch(e){}})();";
+        web.evaluateJavascript(script, null);
     }
 
     public void openPicker(String kind) {
@@ -226,6 +350,26 @@ public class MainActivity extends Activity {
                         "HEAD".equalsIgnoreCase(method) ? new byte[0] : body);
             } catch (IOException error) {
                 return MainActivity.error(404, "Not Found");
+            }
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            super.onPageCommitVisible(view, url);
+            if (url != null && url.startsWith(BASE_URL)) {
+                pageReady = true;
+                view.requestApplyInsets();
+                applyPageInsets();
+            }
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            if (url != null && url.startsWith(BASE_URL)) {
+                pageReady = true;
+                view.requestApplyInsets();
+                applyPageInsets();
             }
         }
 
@@ -373,10 +517,26 @@ public class MainActivity extends Activity {
         return html.substring(0, insert) + shim + html.substring(insert);
     }
 
+    private void handleBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
+        if (backPending) return;
+        backPending = true;
+        web.evaluateJavascript(
+                "typeof window.__rezhaleBack==='function'&&window.__rezhaleBack()===true",
+                value -> {
+                    backPending = false;
+                    if ("true".equals(value)) return;
+                    if (web != null && web.canGoBack()) web.goBack();
+                    else finish();
+                });
+    }
+
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        handleBackPressed();
     }
 
     @Override
@@ -402,6 +562,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                    (android.window.OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
         if (bridge != null) bridge.shutdown();
         if (web != null) {
             web.loadUrl("about:blank");

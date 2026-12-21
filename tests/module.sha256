@@ -132,11 +132,11 @@ c50e559729bb2d56295bba35ddec79d5a2744c84e8e3a92b5d760e9ae91d5de1  ./assets/therm
 7790de955b2433b3fda85286eab39fa8078da53ed34124c02f1a0cf319b480db  ./assets/ui/.file/1.png
 ff3074649d9a194c346e6a3283ca6fe56b6201022a1e6abe67c290ee6d30045d  ./assets/ui/.file/2.jpg
 7658e0354fcab5c612e182d53556d8a18b23b6f8433c28a3ceffb4cc4c4cccce  ./assets/ui/.file/XJ1
-73ad4714a741060907b31bfe0472bdab6684408522c12fe9a554bc4e14cdb46c  ./assets/ui/index.html
+ce8bd61b00eabfc6fd1ad8a39d9196b27fcf079646500a8d8316f27d9e037f94  ./assets/ui/index.html
 24f3f4d2fca5da356202cbb1c8f40c201e08d09acf8c01255f323be3c96bda06  ./assets/更新日志.log
 c921fb3e06ac315f6fef5d2a3bbd74da54addeb60392edcdcbc3a4444f7cc998  ./bin/freepps
 9b3ef24ff5388cdf9b818babd96b8e62f01dfd27f4c0f11c3cf21908c145553d  ./config/battery.conf
-e896315eaf7135251dd64f15d663f44eb7d2ef8e2a6841b30d0b844428a5cdcb  ./customize.sh
+815e895b4ae5e735f0d80174fc956c5e76d02b1f3348bf6867997eb56c9373e5  ./customize.sh
 e4631203e54d0217d32ac1feb3f3f21b51765d9f1c08b50778267aebd636fa74  ./lib/battery.sh
 233b4168ca4bb4229c94ef1e7b4a9eb537e5387a04e41bd7df64a80acac011fc  ./lib/common.sh
 8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b  ./licenses/FreePPS/LICENSE
@@ -163,7 +163,7 @@ cbdf7faac6f6fdb6dccd3256da596c7cc855274a33d534f8a1ce9f79a58e741f  ./licenses/Fre
 67e5b760718fc1f81bc3aea731e697e191abb634e95d9ea38ce9c1afd9e08169  ./licenses/FreePPS/source/src/pd/pd_verifier.rs
 66e226fdcb098836e0ee91834abade207ece8f695966d1b9931b6c5513cece01  ./licenses/FreePPS/source/src/platform.rs
 7d65c520766dcb6d2df49af8e0fc21ea7ee22f02c8ab1ae246457d82402e43ef  ./licenses/FreePPS/source/src/platform/signal.rs
-fc4e906d79045c9729ef85785ddae4badeac33aaccc6790e8e5bbefcf78a71c0  ./module.prop
+574b3e66f022053c9204de360f7470d515b7f848b749c9494284cbb3cc2c6f13  ./module.prop
 32e7e382d02c81bce4370d5da7d54bcec816ad6520ebceec47bd5394e7bbdf71  ./post-fs-data.sh
 d4227287a4676183da61507e7a4baa9d52d792c01cbc8e1ce1a086b764642beb  ./scripts/battery/battery_apl.sh
 168823448927dc17326ff333018800fb7fe6397f6c10dd2b4a9b5258cff2c916  ./scripts/battery/battery_baa.sh
@@ -180,9 +180,9 @@ a37e9142ab36744c38dcbd7daace4dea41c3aa3f61486530cfc91f943ed01398  ./scripts/batt
 ff4c765c713883095fb041276d83924fcfba2597b59fe03eb2a8b2d63ca2c365  ./scripts/battery/battery_unlock.sh
 696d72d867268a358e1e099c023da4b7c381e6058da7e03b2ba3b748dfae3e5b  ./scripts/battery/battery_watchdog.sh
 3a56cef4c0890c9e4d15a7a14f92987f44ad1a4a4d41532b1247820ca329040b  ./scripts/charge_power.sh
-f10edbaef9693b67c45e116e67b2c534227e1fbd79854c9cef4ba64226f8baf7  ./scripts/diagnose.sh
+6bce5f6d6e0517fe7b89f5234464b3585d027b67743f656949a4755189b11548  ./scripts/diagnose.sh
 e7e896719dc3f3e5557925c5d81b7823efa25148915f8594b7bbdfed54ff80f6  ./scripts/diagnose_start.sh
-1d1096cbd5075fd07b2c2ae42357ed539cdc4957a8f27ff2ec9ebd2242eb143c  ./scripts/thermal_core.sh
+bf8f7f7a41b126b98aea651b533184bf55da5482201deb15f9de78c35c5fcc02  ./scripts/thermal_core.sh
 1652ebd45bc77f6107e2e1b02750abe4effa4b9f9574085b9756674447732edd  ./service.sh
 5c872525e4b5917e9d2db2a1508c07230d51c0b8d420a5ba9c562cff863b448a  ./uninstall.sh
 24f3f4d2fca5da356202cbb1c8f40c201e08d09acf8c01255f323be3c96bda06  ./更新日志.log

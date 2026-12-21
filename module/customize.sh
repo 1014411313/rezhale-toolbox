@@ -25,7 +25,7 @@ frame_mid() { print "------------------------------------------"; }
 command -v clear >/dev/null 2>&1 && clear
 
 frame_mid
-print " - 热炸了工具箱 4.0.1"
+print " - 热炸了工具箱 4.0.0"
 frame_mid
 print " - 刷入前请确认已备份重要数据"
 

@@ -1,4 +1,8 @@
 :root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--native-safe-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-safe-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--native-safe-left, 0px));
   color:var(--ink); background:transparent;
   font:15px/1.45 MiSans,"Noto Sans SC",system-ui,sans-serif;
   font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%;
@@ -14,7 +18,7 @@ button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-lin
 #app {
   position:relative; width:min(100%,530px); min-height:var(--home-viewport-height,100dvh); margin:auto;
   display:grid; grid-template-rows:auto minmax(352px,1fr);
-  padding:0 0 calc(62px + clamp(14px,3.6dvh,40px) + clamp(12px,2.7dvh,30px) + env(safe-area-inset-bottom, 0px));
+  padding:0 0 calc(62px + clamp(14px,3.6dvh,40px) + clamp(12px,2.7dvh,30px) + var(--safe-bottom));
 }
 .glass {
   background:var(--card);
@@ -106,7 +110,7 @@ nav button[aria-current] svg { stroke-width:2.2 }
 .skin-actions { display:flex; align-items:center; justify-content:space-evenly; gap:6px }
 .skin-actions button { padding:0 13px }
 #save-skin { min-width:72px }
-#app.focused { padding-bottom:env(safe-area-inset-bottom, 0px) }
+#app.focused { padding-bottom:var(--safe-bottom) }
 #app.focused #stage { flex-basis:100% }
 #app.focused #tools,#app.focused footer { display:none }
 #app.theming .tool { visibility:hidden }
@@ -120,7 +124,7 @@ nav button[aria-current] svg { stroke-width:2.2 }
   :root { background:transparent }
 }
 @media(max-height:740px) {
-  #app { padding-bottom:calc(78px + env(safe-area-inset-bottom, 0px)) }
+  #app { padding-bottom:calc(78px + var(--safe-bottom)) }
   footer { padding:13px 0 9px }
   nav { min-height:56px }
 }

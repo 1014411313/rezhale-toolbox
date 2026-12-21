@@ -10,7 +10,7 @@
 
 ## 双仓库与跨工具接手
 
-- 产品与仓库名为「热炸了工具箱」；公开源码仓库路径为 `rezhale-toolbox`。Gitee `https://gitee.com/xiaomirezhale/rezhale-toolbox.git` 是主远端，GitHub `https://github.com/1014411313/rezhale-toolbox.git` 是同一项目的发布镜像。历史 3.x 版本另存于 `attic/`，当前发行版为 Android App `4.0.0/5200` 与模块 `4.0.0/520`。
+- 产品与仓库名为「热炸了工具箱」；公开源码仓库路径为 `rezhale-toolbox`。Gitee `https://gitee.com/xiaomirezhale/rezhale-toolbox.git` 是主远端，GitHub `https://github.com/1014411313/rezhale-toolbox.git` 是同一项目的发布镜像。历史 3.x 版本另存于 `attic/`，当前正式发行版为 Android App `4.0.0/5220` 与模块 `4.0.0/522`。
 - `xj-feedback` 是另一套独立的私有诊断仓库：`https://gitee.com/xiaomirezhale/xj-feedback.git`。默认放在相邻目录 `../xj-feedback`，可用 `XJ_FEEDBACK_DIR` 指定位置。诊断包只读分析，不执行其中脚本，不把原始材料复制进公开仓库。
 - 两个仓库分别查看状态、分支与远端；不把公开项目的提交、标签或 release 操作用到诊断仓库。私有仓库的同步、修改、删除和推送需有对应任务授权。
 - 以本文件为共享规则来源，`CLAUDE.md` 和 `GEMINI.md` 只引用本文件。把本目录本身设为工作区；新工具未自动加载时显式读取本文件与 `docs/项目接手.md`。
@@ -42,6 +42,13 @@
 - Micharge-boost 仅作外部参考。涉及相关充电能力时，直接查阅官方公开仓库 `https://github.com/aichiyunan/Xiaomi-charge-boost` 的当前资料；不得将仓库 clone、压缩包、完整源码或离线副本下载/缓存进本工作区或项目，也不得把其源码收入发行物。记录可核验的上游 URL、tag 和必要文件位置即可。
 - 默认保持保守兼容，不为单一设备放宽全局安全边界。发现某机型行为未知时，明确报告限制并保持该能力关闭。
 
+## K5 基准身份（避免混淆）
+
+- 本项目 PPS/K5-520 任务的唯一原始基准是用户附件 `/root/workspace/.aicode/attachments/HyperOS动态温控 K5-3.zip`，SHA-256：`e12435866f4e1316bb58a244de26d1925acedafc1956bf078d4dea81ab927154`。核对模块身份应见 `id=HyperOS_XJ`、`version=K5`、`versionCode=520`。
+- 附件 `HyperOS动态温控 K5-2.zip` 与 K5-3 整包 SHA-256 完全相同，是同一字节内容的不同文件名，不是另一版实现。相邻工作区 `HyperOS_XJ_4.0.0/baseline/` 的 157 个文件已逐项核实与 K5-3 相同，只是该附件的解包副本，不得将其误称为独立 K5 版本。
+- 明确排除本仓库 `attic/k5/`：其 `scripts/battery/battery_freepps.sh` SHA-256 为 `fee2073c54b79137b8ca1acd84d85123c8be803b058f1bbe15a58c3e5d76f0e2`，是后续 fail-closed 占位脚本，不能代表用户 K5-3。K5-3 原 wrapper SHA-256 为 `10cf9d1dcfc0a06aa7553ff9b65016e4864c4945e6e5c67743b0e5c0c67183b5`。
+- 以后提到“K5”若涉及实现依据，必须先核验上述附件路径与 SHA；不要仅凭目录名、`attic/k5` 或旧上下文称为同一版本。
+
 ## 不可违反的约束
 
 1. **单 App**：`com.rezhale.toolbox` 同时是控制端 UI 和 LSP 背屏模块。不要再创建 `com.rezhale.toolbox.rear` 之类的第二个 App。
@@ -53,7 +60,14 @@
 
 ## 构建与发行
 
-Android 测试包使用已登记的签名证书，产品版本源为根目录 `app.prop`。4.0.0 测试包的 APK 版本码为5200，模块 ZIP 版本码为520，模块 ID 为 `rezhaletoolbox`。不要把测试 APK 或旧构建副本误称为正式 Release。
+Android 发布包使用已登记的签名证书，产品版本源为根目录 `app.prop`。当前正式版 4.0.0 的 APK 版本码为 5220，模块 ZIP 版本码为 522，模块 ID 为 `rezhaletoolbox`。不要把测试 APK 或旧构建副本误称为正式 Release。
+
+## 版本命名与发布标识
+
+- 正式版使用 `X.Y.Z`，例如 `4.0.0`；正式版 Release tag 用 `vX.Y.Z`，标题标明正式版，Release 不标记为预发布。
+- 同一正式版系列的测试版统一写成 `<正式版号> rN`，例如 `4.0.0 r1`、`4.0.0 r2`，每增加一次测试顺延递增 N；不得再用下一个补丁版本号（如 `4.0.1`）充当测试版本号。
+- 测试版 Release 保持预发布，标题和说明明确写出 `rN 测试版`；测试版与正式版共用单调递增的内部 `versionCode`，不得复用或回退版本码。
+- 修改版本时同步更新 `app.prop`、`module/module.prop`、`tools/package_rezhale_v4.py`、界面显示版本、`latest.json`、`README.md`、`state/release.json` 和发行说明。
 
 Linux/macOS：
 
@@ -61,9 +75,9 @@ Linux/macOS：
 cd ToolboxApp
 ./gradlew :androidApp:assembleRelease --offline
 cd ..
-python3 tools/package_rezhale_v4.py --version 4.0.0 --code 520 \\
+python3 tools/package_rezhale_v4.py --version 4.0.0 --code 522 \\
   --apk ToolboxApp/androidApp/build/outputs/apk/release/androidApp-release.apk \\
-  --out dist/热炸了工具箱_v4.0.0_测试包.zip
+  --out dist/热炸了工具箱_v4.0.0_正式包.zip
 ```
 
 Windows 请在 WSL 中执行相同发行流程。根 `dist/` 仅放当前最终 Release 产物；历史 Releases 保留旧版本，不把旧 APK、ZIP 或构建缓存回填源码仓库。

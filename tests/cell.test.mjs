@@ -736,6 +736,9 @@ async function run() {
   }
 
   await panelOpen('charge');
+  check(child.contentWindow.__rezhaleBack() === true, '原生返回键处理电芯面板');
+  await panelClosed('原生返回键关闭充电场景面板');
+  await panelOpen('charge');
   click(byText('.cell-tab', '息屏'));
   click(byText('.cell-choice', '三档'));
   click(q('.cell-switch'));

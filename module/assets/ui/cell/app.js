@@ -362,6 +362,18 @@ function sync(){
   if(state.active)view?.refresh();
   describe();
 }
+const nativeSafeKeys=['--native-safe-top','--native-safe-right','--native-safe-bottom','--native-safe-left'];
+function syncNativeInsets(){
+  try{
+    const source=parent.document.documentElement.style;
+    const target=document.documentElement.style;
+    for(const key of nativeSafeKeys){
+      const value=source.getPropertyValue(key);
+      if(value) target.setProperty(key,value);
+    }
+  }catch{}
+  scheduleHomeLayout();
+}
 window.addEventListener('cellupdate',sync);
 window.addEventListener('resize',sync);
 const homeLayoutObserver=new ResizeObserver(scheduleHomeLayout);
@@ -369,10 +381,12 @@ homeLayoutObserver.observe(app,{box:'border-box'});
 try{
   if(window.frameElement){
     parent.addEventListener('resize',scheduleHomeLayout);
+    parent.addEventListener('nativeinsets',syncNativeInsets);
     const brand=parent.document.querySelector('#page-console > .topbar');
     if(brand)homeLayoutObserver.observe(brand);
   }
 }catch{}
+syncNativeInsets();
 stage.dataset.view='front';
 sync();
 
@@ -479,6 +493,15 @@ async function openPanel(button){
   panel.hidden=false;panel.focus({preventScroll:true});
 }
 for(const button of keys)button.onclick=()=>openPanel(button);
+window.__rezhaleBack=function(){
+  if(active){
+    if(active.closing||active.saving)return true;
+    leave();
+    return true;
+  }
+  if(!palette.hidden){closePalette(false);return true;}
+  return false;
+};
 function dismiss(){
   if(active)leave();
   else if(!palette.hidden)closePalette(false);

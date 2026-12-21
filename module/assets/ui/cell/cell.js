@@ -212,6 +212,45 @@ function sheen() {
   });
 }
 
+// 背面磨砂玻璃：微颗粒、拉丝、内部云纹、彩色薄边与视角扫光。
+function frostedBack(skin) {
+  return new T.ShaderMaterial({
+    transparent:true,
+    uniforms:{ tint:{value:new T.Color(skins[skin][0])}, accent:{value:new T.Color(skins[skin][1])},
+      time:{value:0}, angle:{value:0}, alpha:{value:1} },
+    vertexShader:`varying vec3 n,p;
+      void main(){ n=normalMatrix*normal; p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`varying vec3 n,p;
+      uniform vec3 tint, accent;
+      uniform float time, angle, alpha;
+      float grain(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
+      void main(){
+        vec3 N=normalize(n);
+        vec2 uv=abs(p.xy)/vec2(1.205,2.025);
+        float edge=max(uv.x,uv.y);
+        float rim=smoothstep(.78,1.,edge);
+        float cushion=1.-smoothstep(.82,.995,edge);
+        vec2 g=p.xy*vec2(148.,124.);
+        float aa=1.-smoothstep(.25,1.15,length(fwidth(g)));
+        float frost=(grain(floor(g))-.5)*.075*aa;
+        float brushed=.032*sin(p.y*224.+p.x*38.+time*.12)*(1.-smoothstep(.38,1.3,fwidth(p.y*224.)));
+        float cloud=.5+.5*sin(p.x*3.7+sin(p.y*2.3+.35*sin(time*.16))*.8)*cos(p.y*2.6-p.x*.55);
+        vec3 base=mix(tint,vec3(.98,1.,.995),.58);
+        vec3 col=base*(.76+.12*cloud+.08*N.y+.07*N.x);
+        col+=frost+brushed;
+        float sweep=sin((p.x*.58+p.y*.24-N.x*.45)*3.8+angle*1.2+time*.05);
+        float glint=smoothstep(.72,1.,sweep);
+        col+=glint*(.10+.08*max(N.z,0.))*vec3(.88,1.,.97)+accent*glint*.08;
+        col+=rim*(accent*.18+vec3(.12));
+        col*=.90+.10*cushion;
+        float innerEdge=smoothstep(.88,.998,edge);
+        col+=innerEdge*(.11+.08*sin((p.x+p.y)*5.+angle*2.));
+        gl_FragColor=vec4(max(col,vec3(0.)),alpha);
+        #include <colorspace_fragment>
+      }`
+  });
+}
+
 function lettering(group, z) {
   const sheet=document.createElement('canvas');
   sheet.width=1071; sheet.height=1809;
@@ -286,6 +325,8 @@ export function makeCell(scene,state,initialSkin) {
   const white=new T.MeshBasicMaterial({color:'#f6fdff',transparent:true}), graphite=new T.MeshBasicMaterial({color:'#264655',transparent:true});
   const accent=new T.MeshBasicMaterial({transparent:true});
   const shell=alloy(metals[initialSkin]);
+  const trim=alloy(skins[initialSkin]?.[1]||'#22cfbd');
+  const backGlass=frostedBack(skins[initialSkin]?initialSkin:'mint');
   function part(parent,geometry,material,x,y,z) {
     const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
   }
@@ -303,7 +344,8 @@ export function makeCell(scene,state,initialSkin) {
     plate(face,2.54,4.18,.302,.040,white,.261,.012);
     plate(face,2.51,4.15,.286,.032,dark,.279);
     plate(face,2.45,4.09,.26,.023,silver,.297,.009);
-    const panel=plate(face,2.41,4.05,.251,.016,face===back?white:graphite,.309,.005);
+    if(face===back)plate(face,2.435,4.075,.253,.020,trim,.303,.008);
+    const panel=plate(face,2.41,4.05,.251,.016,face===back?backGlass:graphite,.309,.005);
     if(face===lid)lidFace=panel;
   }
   for(const side of [-1,1]) {
@@ -323,9 +365,12 @@ export function makeCell(scene,state,initialSkin) {
   }
   const fluid=liquid(state);
   const reservoir=part(lid,new T.PlaneGeometry(glass.width,glass.height),fluid,0,0,.320);
-  const glassSheen=sheen();
-  const reflection=part(lid,lens(),glassSheen,0,0,.319);
+  const glassSheen=sheen(), backSheen=sheen();
+  const lensGeo=lens();
+  const reflection=part(lid,lensGeo,glassSheen,0,0,.319);
   reflection.renderOrder=2;
+  const backReflection=part(back,lensGeo,backSheen,0,0,.326);
+  backReflection.renderOrder=2;
   const focusBase=part(lid,roundedSurface(glass.width,glass.height,glass.radius,[[0,0,0,1]],false),new T.MeshBasicMaterial({color:'#e5f1f2',transparent:true,opacity:0,depthWrite:false}),0,0,.321);
   const frontPrint=lettering(lid,.325), backPrint=lettering(back,.323);
   drawFront(frontPrint,state);
@@ -383,6 +428,11 @@ export function makeCell(scene,state,initialSkin) {
     accent.color.copy(fluid.uniforms.middle.value);
     inlay.uniforms.tint.value.copy(accent.color);
     shell.uniforms.tint.value.lerp(targetMetal,blend);
+    trim.uniforms.tint.value.lerp(targetColors[1],blend);
+    backGlass.uniforms.tint.value.lerp(targetColors[0],blend);
+    backGlass.uniforms.accent.value.lerp(targetColors[1],blend);
+    backGlass.uniforms.time.value=time;
+    backGlass.uniforms.angle.value=Math.sin(angle);
     const nextBack=skins[target][2];
     if(nextBack!==backColor){backColor=nextBack;drawBack(backPrint,state,backColor);}
     fluid.uniforms.time.value=time;
@@ -399,6 +449,9 @@ export function makeCell(scene,state,initialSkin) {
     const faceAlpha=1-T.MathUtils.smoothstep(cut,0,.24);
     fluid.uniforms.alpha.value=faceAlpha;
     glassSheen.uniforms.alpha.value=faceAlpha;
+    const backGloss=(1-T.MathUtils.smoothstep(focus,0,1))*.86;
+    backSheen.uniforms.alpha.value=backGloss;
+    backReflection.visible=backGloss>.002;
     focusBase.material.opacity=T.MathUtils.smoothstep(focus,0,1)*.94*faceAlpha;
     frontPrint.face.material.opacity=(1-T.MathUtils.smoothstep(focus,0,1))*faceAlpha;
     backPrint.face.material.opacity=1;

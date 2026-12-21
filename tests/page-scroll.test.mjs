@@ -34,7 +34,7 @@ function mockBridge() {
     window.fakeCalls++;
     let reply='';
     if(command.startsWith('id -u')) reply='0';
-    if(command.includes('/module.prop')) reply='id=rezhaletoolbox\nversion=4.0.1\n';
+    if(command.includes('/module.prop')) reply='id=rezhaletoolbox\nversion=4.0.0\n';
     if(command.includes('ro.product.model')) reply='离线回归机型';
     if(command.includes('ro.build.version.release')) reply='15\nHyperOS 2.0\nOS2.0.31.0\n2\nV816';
     if(command.includes('/config/battery.conf')) reply='dev_code=fixture';
@@ -410,6 +410,29 @@ try {
       }
       console.log('通过', {...result,sceneY});
     }
+    await load(390,844,false);
+    await evaluate(`(()=>{
+      const s=document.documentElement.style;
+      s.setProperty('--native-safe-top','44px');
+      s.setProperty('--native-safe-bottom','24px');
+      window.dispatchEvent(new Event('nativeinsets'));
+      return true;
+    })()`);
+    await settle();
+    const nativeSafe=await evaluate(`(()=>{
+      const f=document.getElementById('homeCell'),d=f.contentDocument;
+      const title=document.querySelector('#page-console.active > .topbar h1').getBoundingClientRect();
+      const theme=d.getElementById('theme').getBoundingClientRect();
+      const topbar=document.querySelector('#page-console.active > .topbar').getBoundingClientRect();
+      const nav=document.querySelector('.tabbar').getBoundingClientRect();
+      return {topbar:topbar.top,title:title.top,buttonDelta:f.getBoundingClientRect().top+theme.top+theme.height/2-title.top-title.height/2,
+        navBottom:nav.bottom,viewport:innerHeight,childTop:getComputedStyle(d.documentElement).getPropertyValue('--native-safe-top').trim()};
+    })()`);
+    assert(nativeSafe.topbar>=44&&nativeSafe.title>=44,'原生 inset 将标题推离状态栏 '+JSON.stringify(nativeSafe));
+    assert(Math.abs(nativeSafe.buttonDelta)<=1,'原生 inset 同步后模型主题与标题保持对齐 '+JSON.stringify(nativeSafe));
+    assert(nativeSafe.viewport-nativeSafe.navBottom>=24,'原生底部 inset 推离手势栏 '+JSON.stringify(nativeSafe));
+    assert.equal(nativeSafe.childTop,'44px','电芯 iframe 收到原生 inset');
+    console.log('原生安全区回退通过',nativeSafe);
   }
   assert.deepEqual(errors,[],'无页面异常及外部请求');
 } finally {

@@ -158,15 +158,20 @@ async function run(){
   check(!modalLockCount&&!find('.tabbar').inert,'保存结束后可正常返回');
   check(mock.calls.slice(bridgeBefore).every(c=>String(c.command).includes('/scripts/battery/battery_status.sh')),'八卡及嵌套导航仅电池详情刷新 battery_status.sh，不额外调用其它设备桥');
   scrollTo(0,100);tabs[2].click();await wait();
+  check(getComputedStyle(find('#page-about')).animationName==='none','切页结束后关于页不再重放通用淡入动画');
   for(const [entryId,title,contentId] of [['aboutDiagnoseEntry','诊断','aboutDiagnosticsContent'],['aboutMaintenanceEntry','模块维护','aboutMaintenanceContent']]){
     const entry=find('#'+entryId);visibleClick(entry,'关于 '+title);
     check(find('#xjSheetTitle').textContent===title&&find('#xjSheetBody').contains(find('#'+contentId)),'关于真实详情入口 '+title);
     check(find('#xjSheetBox header button').getAttribute('aria-label')==='返回关于','关于返回语义 '+title);
-    history.back();await settledHistory(0);
+    check(window.__rezhaleBack()===true,'原生返回键关闭详情 '+title);
+    await settledHistory(0);
     check(active(2)&&!modalLockCount&&document.activeElement===entry,'关于系统返回恢复 '+title);
     check(find('#'+contentId).parentElement===find('#aboutSheetsSource')&&find('#aboutSheetsSource').hidden&&!find('#'+contentId).getClientRects().length,'详情归位并隐藏 '+title);
   }
   tabs[1].click();await wait();check(active(1)&&scrollY===100,'背景误触');
+  tabs[0].click();await wait();check(active(0),'切到主页');
+  check(window.__rezhaleBack()===true,'原生返回键处理切页');
+  await wait();check(active(1)&&scrollY===100,'原生返回键回到上一页场景');
   for(const tab of tabs){const b=tab.getBoundingClientRect();check(b.width>0&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,'导航边界')}
   check(fixtureErrors.length===0,'未捕获异常：'+fixtureErrors.join('|'));
   parent.document.body.dataset.result='通过 '+innerWidth+'×'+innerHeight+' 八卡详情24次、嵌套返回3种、关于2层、权限与任务反馈通过';

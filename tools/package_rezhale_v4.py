@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""仅从根 module/ 和指定的已签名 release APK 组装 4.0.1 模块。"""
+"""仅从根 module/ 和指定的已签名 release APK 组装 4.0.0 正式版模块。"""
 
 import argparse
 import hashlib
@@ -22,9 +22,9 @@ SOURCE = ROOT / "module"
 APP_ASSETS = ROOT / "ToolboxApp/androidApp/src/main/assets"
 APK_ENTRY = "热炸了工具箱.apk"
 PACKAGE = "com.rezhale.toolbox"
-VERSION = "4.0.1"
-MODULE_CODE = "521"
-APK_CODE = "5210"
+VERSION = "4.0.0"
+MODULE_CODE = "522"
+APK_CODE = "5220"
 PRODUCT = {
     "id": "rezhaletoolbox",
     "name": "热炸了工具箱",
@@ -219,7 +219,7 @@ def verify_apk_identity(apk, certificate):
     require("Verifies" in [line.strip() for line in output.splitlines()],
             "apksigner 未明确报告 Verifies，拒绝推断签名有效")
     signers = re.findall(r"^Number of signers: (\d+)\s*$", output, re.MULTILINE)
-    digests = re.findall(r"^(?:V[23] Signer: certificate SHA-256 digest|Signer #1 certificate SHA-256 digest): ([0-9a-fA-F:]+)\s*$",
+    digests = re.findall(r"^(?:V\d+(?:\.\d+)? Signer: certificate SHA-256 digest|Signer #1 certificate SHA-256 digest): ([0-9a-fA-F:]+)\s*$",
                          output, re.MULTILINE)
     schemes = re.findall(r"^Verified using v\d+(?:\.\d+)? scheme[^\n]*: true\s*$",
                          output, re.MULTILINE)

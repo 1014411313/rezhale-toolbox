@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>热炸了工具箱 4.0.1</title>
+<title>热炸了工具箱 4.0.0</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -87,7 +87,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
-  padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--nav-h) + 28px + var(--safe-bottom));
 }
 
 .page { display: none; }
@@ -748,7 +748,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 
 .snackbar {
   position: fixed;
-  bottom: calc(var(--nav-h) + 32px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-h) + 32px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%) translateY(12px);
   background: var(--card);
@@ -1007,7 +1007,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 .tabbar {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--safe-bottom));
   transform: translateX(-50%);
   width: calc(100% - 40px);
   max-width: 430px;
@@ -1199,7 +1199,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
     </div>
     <div class="wake-copy">
       <h1 id="wake-brand">热炸了工具箱</h1>
-      <p id="wake-version">4.0.1</p>
+      <p id="wake-version">4.0.0</p>
     </div>
     <div class="wake-stage">
       <div class="halo" aria-hidden="true"></div>
@@ -1212,7 +1212,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
                 <path fill="var(--wave)" d="M0 10q75-12 150 0t150 0t150 0t150 0v20H0Z"/>
                 <path fill="var(--wave)" stroke="#effffa" stroke-width="1.8" d="M0 14q75 13 150 0t150 0t150 0t150 0v20H0Z"/>
               </svg>
-              <div class="bubbles" aria-hidden="true"></div>
+              <div class="bubble-field"><div class="bubbles" aria-hidden="true"></div></div>
             </div>
             <div class="dial" aria-hidden="true"></div>
             <div class="wake-reading" aria-hidden="true">
@@ -1234,7 +1234,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page active" id="page-console">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
     <div class="scene-status"><span id="sRunState">—</span></div>
   </div>
 
@@ -1245,7 +1245,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page" id="page-scene">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
     <div class="scene-status"><span id="sceneRunState">—</span></div>
   </div>
   <div class="scene-content">
@@ -1261,7 +1261,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
       <div class="info-list">
         <div class="info-row"><span class="info-lbl">设备型号</span><span class="info-val" id="devModel">--</span></div>
         <div class="info-row"><span class="info-lbl">系统版本</span><span class="info-val" id="devOS">--</span></div>
-        <div class="info-row"><span class="info-lbl">模块版本</span><span class="info-val" id="devVer">4.0.1</span></div>
+        <div class="info-row"><span class="info-lbl">模块版本</span><span class="info-val" id="devVer">4.0.0</span></div>
         <div class="info-row"><span class="info-lbl">构建日期</span><span class="info-val">2026-11-15</span></div>
         <div class="info-row"><span class="info-lbl">当前日期</span><span class="info-val" id="devDate">--</span></div>
       </div>
@@ -1572,13 +1572,13 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page" id="page-about">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
     <div class="scene-status"><span id="aboutRunState">—</span></div>
   </div>
   <div class="small-title">关于</div>
   <div class="small-title">运行环境</div>
   <div class="card" id="aboutEnvironmentCard">
-    <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">模块版本</div></div><div class="pref-right about-right" id="aboutVer">4.0.1</div></div>
+    <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">模块版本</div></div><div class="pref-right about-right" id="aboutVer">4.0.0</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">设备型号</div></div><div class="pref-right about-right" id="aboutDevice">--</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">系统版本</div></div><div class="pref-right about-right" id="aboutOS">--</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">Root环境</div></div><div class="pref-right about-right" id="aboutRoot">探测中…</div></div>
@@ -1697,7 +1697,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
   if(typeof window.addEventListener==='function')for(const event of ['pagehide','beforeunload','unload'])window.addEventListener(event,()=>stopAudio(true));
   let frame = 0;
   let entering = false;
-  const startedAt = typeof performance === 'object' && typeof performance.now === 'function' ? performance.now() : Date.now();
+  let startedAt = 0;
 
   const paintMute = () => {
     toggle.setAttribute('aria-pressed', String(muted));
@@ -1758,12 +1758,14 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
   if (!raf) {
     setProgress(100);
   } else {
-    const duration = 1200;
+    const duration = 3600;
     const progress = now => {
       if (entering) return;
       const current = Number.isFinite(now) ? now : (typeof performance === 'object' && typeof performance.now === 'function' ? performance.now() : Date.now());
-      setProgress(Math.min(100, (current - startedAt) * 100 / duration));
-      if (current - startedAt < duration) frame = raf(progress);
+      if (!startedAt) startedAt = current;
+      const elapsed = current - startedAt;
+      setProgress(Math.min(100, elapsed * 100 / duration));
+      if (elapsed < duration) frame = raf(progress);
     };
     frame = raf(progress);
   }
@@ -2183,6 +2185,7 @@ function setGameNoteByIndex(idx, note){
 
 
 const pageScrollMem = {};
+const pageHistory = [];
 function savePageScroll(){
   const a = document.querySelector('.page.active');
   if(a) pageScrollMem[a.id] = window.scrollY || window.pageYOffset || 0;
@@ -2193,9 +2196,10 @@ function restorePageScroll(){
   window.scrollTo(0, y);
 }
 let pageSwitchTimer = null;
-function switchPage(id){
+function switchPage(id, options){
   const nextEl = document.getElementById('page-' + id);
   if(!nextEl || modalLockCount || document.body.classList.contains('cell-focused')) return;
+  const fromHistory = options && options.fromHistory === true;
   clearTimeout(pageSwitchTimer);
   const tabKey = id;
   const curEl = document.querySelector('.page.active');
@@ -2208,6 +2212,7 @@ function switchPage(id){
   savePageScroll();
   const doSwitch = () => {
     clearDragBlur();
+    if(curEl && curEl !== nextEl && !fromHistory) pageHistory.push(curEl.id.replace('page-', ''));
     document.querySelectorAll('.page').forEach(p => {
       p.classList.remove('page-anim-in', 'page-anim-out');
       p.classList.toggle('active', p.id === 'page-' + id);
@@ -2548,6 +2553,23 @@ function requestUiBack(){
   if(!entry.busy)entry.close();
   return true;
 }
+window.__rezhaleBack=function(){
+  if(uiLayerStack.length&&requestUiBack())return true;
+  try{
+    const frame=document.getElementById('homeCell');
+    const childBack=frame&&frame.contentWindow&&frame.contentWindow.__rezhaleBack;
+    if(typeof childBack==='function'&&childBack()===true)return true;
+  }catch(e){}
+  if(modalLockCount>0)return true;
+  const notice=document.getElementById('noticeMask');
+  if(notice&&notice.classList.contains('show'))return true;
+  if(pageHistory.length){
+    const previous=pageHistory.pop();
+    switchPage(previous,{fromHistory:true});
+    return true;
+  }
+  return false;
+};
 if(typeof window.addEventListener==='function')window.addEventListener('popstate',()=>{
   const top=uiLayerStack[uiLayerStack.length-1];
   if(uiHistoryPending){
@@ -4680,7 +4702,7 @@ async function initVersion(){
     setTxt('devVer',value);setTxt('aboutVer',value);setTxt('wake-version',value);
     if(typeof document.querySelectorAll==='function')document.querySelectorAll('.product-version').forEach(el=>{el.textContent=value;});
   };
-  paintVersion('4.0.1');
+  paintVersion('4.0.0');
   if (!window._devDateTimer&&typeof setInterval==='function') window._devDateTimer = setInterval(updateDevDate, 60000);
   try {
     const r = await exec(`cat "${MODDIR}/module.prop" 2>/dev/null`);

@@ -44,6 +44,13 @@ public final class NativeShell {
     }
 
     @JavascriptInterface
+    public void setPageDark(final boolean dark) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).setPageDark(dark);
+        }
+    }
+
+    @JavascriptInterface
     public void exec(String cmd, String cbid) {
         if (cbid == null || !CALLBACK_ID.matcher(cbid).matches()) return;
         if (cmd == null || cmd.trim().isEmpty() || cmd.indexOf('\0') >= 0) {

@@ -14,6 +14,13 @@ function part(start, end) {
   assert(a >= 0 && b > a, `找不到实际代码片段：${start}`);
   return html.slice(a, b);
 }
+assert.match(html, /const duration = 3600;/, '欢迎页 0 到 100 进度动画保持足够时长');
+assert.match(html, /class="bubble-field"><div class="bubbles"/, '欢迎页气泡有裁剪扩展层');
+assert.match(css, /\.bubble-field\s*\{[^}]*overflow:\s*hidden/s, '气泡场裁剪在液体内');
+assert.match(css, /\.bubbles\s*\{[^}]*top:\s*-50%;[^}]*bottom:\s*-50%/s, '气泡层上下延展消除断层');
+assert.match(css, /@keyframes rise\s*\{\s*to\s*\{\s*transform:\s*translateY\(-24%\)/s, '气泡上移为完整周期');
+assert.match(css, /\.wake-reading\s*\{[^}]*color:\s*#062d3a;/s, '欢迎页进度数字保持原深色无光效样式');
+assert(!css.includes('wake-flow') && !css.includes('.wake-reading::before'), '欢迎页数字不保留额外发光与流光');
 const cellUi = readFileSync(new URL('../module/assets/ui/cell/app.js', import.meta.url), 'utf8');
 const cellDescription = cellUi.slice(cellUi.indexOf('function unsupportedConfig('), cellUi.indexOf('function sync()'));
 assert(cellDescription.includes('function describe()'), '缺少实际电芯描述函数');

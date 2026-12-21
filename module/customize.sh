@@ -25,7 +25,7 @@ frame_mid() { print "------------------------------------------"; }
 command -v clear >/dev/null 2>&1 && clear
 
 frame_mid
-print " - 热炸了工具箱 4.0.0"
+print " - 热炸了工具箱 4.0.1"
 frame_mid
 print " - 刷入前请确认已备份重要数据"
 
@@ -116,10 +116,12 @@ BT_DTBO_CHOICE=skip
 if [ -f "$BT_INSTALL" ]; then
     . "$BT_INSTALL"
     bt_detect_device
-    if [ "$BT_SUPPORTED" = "1" ]; then
+    if [ "$BT_DTBO_SUPPORTED" = "1" ]; then
         frame_mid
         if bt_is_hyperos4; then
-            print " - 解容 DTBO"
+            BT_DTBO_SLOT=$(slot_letter) || BT_DTBO_SLOT=""
+            print " - 是否刷入 $BT_DTBO_NAME 的解容 DTBO？"
+            [ -n "$BT_DTBO_SLOT" ] || print " - 当前启动分区未知，即使选择刷入也会跳过"
             print " - 音量上键 (+) → [刷入]    音量下键 (-) → [跳过]"
             print " - 15 秒无操作，默认跳过"
             frame_mid

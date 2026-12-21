@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""仅从根 module/ 和指定的已签名 release APK 组装 4.0.0 模块。"""
+"""仅从根 module/ 和指定的已签名 release APK 组装 4.0.1 模块。"""
 
 import argparse
 import hashlib
@@ -22,9 +22,9 @@ SOURCE = ROOT / "module"
 APP_ASSETS = ROOT / "ToolboxApp/androidApp/src/main/assets"
 APK_ENTRY = "热炸了工具箱.apk"
 PACKAGE = "com.rezhale.toolbox"
-VERSION = "4.0.0"
-MODULE_CODE = "520"
-APK_CODE = "5200"
+VERSION = "4.0.1"
+MODULE_CODE = "521"
+APK_CODE = "5210"
 PRODUCT = {
     "id": "rezhaletoolbox",
     "name": "热炸了工具箱",
@@ -115,7 +115,7 @@ def tree(root):
 
 def command(argv, allowed=(0,), input_text=None):
     env = os.environ.copy()
-    env.update({"LC_ALL": "C", "LANG": "C"})
+    env.update({"LC_ALL": "C.UTF-8", "LANG": "C.UTF-8"})
     try:
         result = subprocess.run(
             [str(arg) for arg in argv], cwd=ROOT, env=env, input=input_text,

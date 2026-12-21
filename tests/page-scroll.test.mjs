@@ -34,7 +34,7 @@ function mockBridge() {
     window.fakeCalls++;
     let reply='';
     if(command.startsWith('id -u')) reply='0';
-    if(command.includes('/module.prop')) reply='id=rezhaletoolbox\nversion=4.0.0\n';
+    if(command.includes('/module.prop')) reply='id=rezhaletoolbox\nversion=4.0.1\n';
     if(command.includes('ro.product.model')) reply='离线回归机型';
     if(command.includes('ro.build.version.release')) reply='15\nHyperOS 2.0\nOS2.0.31.0\n2\nV816';
     if(command.includes('/config/battery.conf')) reply='dev_code=fixture';

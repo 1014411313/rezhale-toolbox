@@ -72,7 +72,13 @@ say " "
 
 if command -v bt_uninstall >/dev/null 2>&1; then
     say "- 正在还原电池解容接管项…"
-    bt_uninstall
+    if bt_uninstall; then
+        :
+    else
+        BT_UNINSTALL_STATUS=$?
+        say "[!] PPS 恢复失败（返回码：$BT_UNINSTALL_STATUS），卸载已停止；未继续执行充电关闭或模块清理"
+        exit "$BT_UNINSTALL_STATUS"
+    fi
 fi
 say " "
 

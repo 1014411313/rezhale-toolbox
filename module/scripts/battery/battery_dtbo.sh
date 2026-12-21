@@ -20,9 +20,9 @@ blk_md5() { dd if="$1" bs=1M 2>/dev/null | md5sum | awk '{print $1}'; }
 
 show_status() {
   echo "[两槽状态]"
-  echo "当前卡槽: _$(slot_letter)"
+  slot=$(slot_letter) || { echo "当前启动分区未知，已跳过 DTBO 检查"; return 0; }
+  echo "当前卡槽: _$slot"
   echo "备份目录: $BK"
-  slot=$(slot_letter)
   for s in a b; do
     _d=$(slot_dev $s)
     [ -e "$_d" ] || continue
@@ -137,7 +137,8 @@ show_info() {
 }
 
 do_backup() {
-  s="${1:-$(slot_letter)}"
+  slot=$(slot_letter) || { echo "当前启动分区未知，已跳过 DTBO 备份"; return 1; }
+  s="${1:-$slot}"
   case "$s" in a|b) ;; *) echo "槽参数必须是 a 或 b"; return 1 ;; esac
   dev=$(slot_dev "$s")
   [ -e "$dev" ] || { echo "分区不存在: $dev"; return 1; }
@@ -158,7 +159,8 @@ do_backup() {
 
 do_flash() {
   f="$1"
-  s="${2:-$(slot_letter)}"
+  slot=$(slot_letter) || { echo "当前启动分区未知，已跳过 DTBO 刷入"; return 1; }
+  s="${2:-$slot}"
   case "$s" in a|b) ;; *) echo "槽参数必须是 a 或 b"; return 1 ;; esac
   [ -f "$f" ] || { echo "文件不存在: $f"; return 1; }
   dev=$(slot_dev "$s")
@@ -257,7 +259,7 @@ do_flash() {
 
 autobackup() {
   mkdir -p "$BK" 2>/dev/null
-  s=$(slot_letter)
+  s=$(slot_letter) || exit 0
   dev=$(slot_dev "$s")
   [ -e "$dev" ] || exit 0
   _sha=$(blk_sha "$dev")
@@ -284,7 +286,7 @@ case "$1" in
       echo "当前系统不是 HyperOS 4，内置解容 DTBO 仅支持 HyperOS 4，已中止"
       exit 1
     fi
-    do_flash "$MODDIR/state/dtbo/local.img" "${2:-$(slot_letter)}"
+    do_flash "$MODDIR/state/dtbo/local.img" "$2"
     ;;
   haslocal) if [ -f "$MODDIR/state/dtbo/local.img" ]; then echo "yes"; else echo "no"; fi ;;
   autobackup) autobackup ;;

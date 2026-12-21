@@ -13,11 +13,11 @@ const uiHtml = await readFile(new URL('../module/assets/ui/index.html', import.m
 const PROFILE_RISK_TEXT = uiHtml.match(/const PROFILE_RISK_TEXT\s*=\s*'([^']+)'/)?.[1];
 assert(PROFILE_RISK_TEXT, '从正式父页读取非空档案风险确认原文');
 const fixtureViewRequests = [];
-const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0';
+const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.1';
 const moddir = '/data/adb/modules/' + moduleId;
 const diagArchive = moduleId + '_diag_fixture.tar.gz';
 const diagPathPrefix = '/sdcard/Download/' + moduleId + '_diag_';
-const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=520\n`;
+const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=521\n`;
 assert(uiHtml.includes(`const MODDIR='${moddir}'`), '正式父页使用独立模块目录');
 assert(uiHtml.includes(packageName), '正式父页 Root 授权提示指向新 Android 包名');
 const initialSettings = {
@@ -407,7 +407,14 @@ const injection = `(() => {
       else if(arg==='off')batteryFixture.cloud=0;
       return {errno:0,stdout:arg==='status'?'云控状态: 已读取':arg==='check'?'云控巡检: 完成':'OK',stderr:''};
     }
-    if(command.includes('/scripts/battery/battery_freepps.sh'))return {errno:1,stdout:'',stderr:'公版 PPS 解锁在此独立模块中不可用：内置二进制固定引用旧模块及共享模块路径；为避免更改外部状态，已安全停用。'};
+    if(command.includes('/scripts/battery/battery_freepps.sh')){
+      const arg=(command.split("battery_freepps.sh' ")[1]||'').split(' 2>/dev/null')[0].trim();
+      if(arg==='on')batteryFixture.freepps=1;
+      else if(arg==='off'||arg==='restore')batteryFixture.freepps=0;
+      else if(!['status','boot','ensure'].includes(arg))return {errno:9,stdout:'',stderr:'用法: freepps.sh status|on|off|boot|ensure|restore'};
+      const enabled=batteryFixture.freepps===1;
+      return {errno:0,stdout:arg==='status'?'总开关 : '+(enabled?'开启':'关闭')+' (settings freepps='+batteryFixture.freepps+'); 运行时 : '+(enabled?'锁定PPS支持':'已暂停')+' (free='+batteryFixture.freepps+')':'OK',stderr:''};
+    }
     if(command.includes('/scripts/battery/battery_info.sh')){
       if(failNextBatteryCommand){failNextBatteryCommand=false;return {errno:1,stdout:'',stderr:'电池信息失败'};}
       return {errno:0,stdout:'[电池信息]\\n电池温度: 33.2℃\\n电量: 76%',stderr:''};
@@ -2000,9 +2007,15 @@ try {
   await clickVisibleControl('公版 PPS 解锁','F16 开启PPS需要确认');
   await waitFor(`document.body.innerText.includes('开启公版 PPS 解锁')`,'F16 影响提示可见');
   await clickVisibleText('button','开启','F16 确认开启PPS');
-  await waitFor(`document.getElementById('snackbar').textContent.includes('公版 PPS 解锁操作失败')`,'F16 fail-closed 真实脚本拒绝开启 PPS');
-  assert.equal((await evaluate(`__fixture.batteryState`)).freepps,0,'F16 Fail-closed 不改变 freepps 状态');
-  assert.equal(await evaluate(`document.getElementById('bt_freepps').checked`),false,'F16 失败后 PPS 开关回显关闭');
+  await waitFor(`document.getElementById('snackbar').textContent.includes('公版 PPS 解锁已开启')&&(__fixture.batteryState).freepps===1&&document.getElementById('bt_freepps').checked`,'F16 K5 wrapper 确认开启 PPS 成功');
+  assert.equal((await evaluate(`__fixture.batteryState`)).freepps,1,'F16 成功开启后 fixture freepps=1');
+  assert.equal(await evaluate(`document.getElementById('bt_freepps').checked`),true,'F16 成功后 PPS 开关回显开启');
+  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes('/scripts/battery/battery_freepps.sh')&&c.includes(' on '))`),true,'F16 调用 K5 battery_freepps.sh on');
+  await clickVisibleControl('公版 PPS 解锁','F16 关闭已开启PPS');
+  await waitFor(`document.getElementById('snackbar').textContent.includes('公版 PPS 解锁已关闭')&&(__fixture.batteryState).freepps===0&&!document.getElementById('bt_freepps').checked`,'F16 K5 wrapper 确认关闭 PPS 成功');
+  assert.equal((await evaluate(`__fixture.batteryState`)).freepps,0,'F16 成功关闭后 fixture freepps=0');
+  assert.equal(await evaluate(`document.getElementById('bt_freepps').checked`),false,'F16 成功关闭后 PPS 开关回显关闭');
+  assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes('/scripts/battery/battery_freepps.sh')&&c.includes(' off '))`),true,'F16 调用 K5 battery_freepps.sh off');
   await clickVisibleControl('低电量锁容处理','F18 开启低电处理需要确认');
   await waitFor(`document.body.innerText.includes('开启低电量锁容处理')`,'F18 健康度影响提示可见');
   await clickVisibleText('button','开启','F18 确认开启锁容处理');

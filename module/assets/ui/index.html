@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>热炸了工具箱 4.0.0</title>
+<title>热炸了工具箱 4.0.1</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -1199,7 +1199,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
     </div>
     <div class="wake-copy">
       <h1 id="wake-brand">热炸了工具箱</h1>
-      <p id="wake-version">4.0.0</p>
+      <p id="wake-version">4.0.1</p>
     </div>
     <div class="wake-stage">
       <div class="halo" aria-hidden="true"></div>
@@ -1234,7 +1234,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page active" id="page-console">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
     <div class="scene-status"><span id="sRunState">—</span></div>
   </div>
 
@@ -1245,7 +1245,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page" id="page-scene">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
     <div class="scene-status"><span id="sceneRunState">—</span></div>
   </div>
   <div class="scene-content">
@@ -1261,7 +1261,7 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
       <div class="info-list">
         <div class="info-row"><span class="info-lbl">设备型号</span><span class="info-val" id="devModel">--</span></div>
         <div class="info-row"><span class="info-lbl">系统版本</span><span class="info-val" id="devOS">--</span></div>
-        <div class="info-row"><span class="info-lbl">模块版本</span><span class="info-val" id="devVer">4.0.0</span></div>
+        <div class="info-row"><span class="info-lbl">模块版本</span><span class="info-val" id="devVer">4.0.1</span></div>
         <div class="info-row"><span class="info-lbl">构建日期</span><span class="info-val">2026-11-15</span></div>
         <div class="info-row"><span class="info-lbl">当前日期</span><span class="info-val" id="devDate">--</span></div>
       </div>
@@ -1572,13 +1572,13 @@ input[type=range].locked { opacity: .4; pointer-events: none; }
 <div class="page" id="page-about">
   <div class="topbar">
     <h1>热炸了工具箱</h1>
-    <div class="scene-meta"><span class="product-version">4.0.0</span></div>
+    <div class="scene-meta"><span class="product-version">4.0.1</span></div>
     <div class="scene-status"><span id="aboutRunState">—</span></div>
   </div>
   <div class="small-title">关于</div>
   <div class="small-title">运行环境</div>
   <div class="card" id="aboutEnvironmentCard">
-    <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">模块版本</div></div><div class="pref-right about-right" id="aboutVer">4.0.0</div></div>
+    <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">模块版本</div></div><div class="pref-right about-right" id="aboutVer">4.0.1</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">设备型号</div></div><div class="pref-right about-right" id="aboutDevice">--</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">系统版本</div></div><div class="pref-right about-right" id="aboutOS">--</div></div>
     <div class="pref" style="cursor:default"><div class="pref-body"><div class="pref-title">Root环境</div></div><div class="pref-right about-right" id="aboutRoot">探测中…</div></div>
@@ -4680,7 +4680,7 @@ async function initVersion(){
     setTxt('devVer',value);setTxt('aboutVer',value);setTxt('wake-version',value);
     if(typeof document.querySelectorAll==='function')document.querySelectorAll('.product-version').forEach(el=>{el.textContent=value;});
   };
-  paintVersion('4.0.0');
+  paintVersion('4.0.1');
   if (!window._devDateTimer&&typeof setInterval==='function') window._devDateTimer = setInterval(updateDevDate, 60000);
   try {
     const r = await exec(`cat "${MODDIR}/module.prop" 2>/dev/null`);

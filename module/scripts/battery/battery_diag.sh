@@ -11,7 +11,8 @@ echo "===== 电池解容工具箱 诊断 $(date '+%F %T') ====="
 echo "--- 机型 / 环境 ---"
 echo "model      : $(getprop ro.product.model) / $(getprop ro.product.device)"
 echo "dev_code   : $(cfg_get dev_code '')"
-echo "slot       : $(getprop ro.boot.slot_suffix)"
+_dslot=$(slot_letter) || _dslot=""
+echo "slot       : ${_dslot:+_}${_dslot:-未知}"
 echo "android    : $(getprop ro.build.version.release) (SDK $(getprop ro.build.version.sdk))"
 echo "rom        : $(getprop ro.mi.os.version.name) $(getprop ro.mi.os.version.incremental)"
 echo "kernel     : $(uname -r)"
@@ -53,9 +54,10 @@ done
 [ "$_modn" = "0" ] && echo "  <无>"
 
 echo "--- DTBO 现场信息 ---"
-_dslot=$(getprop ro.boot.slot_suffix); [ -n "$_dslot" ] || _dslot=_a
-echo "当前槽     : $_dslot"
-_ddev="/dev/block/by-name/dtbo_${_dslot#_}"
+(
+[ -n "$_dslot" ] || { echo "当前启动分区未知，已跳过 DTBO 检查"; exit 0; }
+echo "当前槽     : _$_dslot"
+_ddev="/dev/block/by-name/dtbo_$_dslot"
 _dlimg="$MODDIR/assets/dtbo/$(cfg_get dev_code '').img"
 [ -f "$_dlimg" ] || _dlimg="$MODDIR/state/dtbo/local.img"
 _dsha=""; _dtsz=""
@@ -154,6 +156,8 @@ if [ -n "$_dtbase" ]; then
 else
   echo "节点根     : <未找到 mca_strategy_quick_charge>（节点布局不同或设备树异常）"
 fi
+
+)
 
 echo "--- BAA 现场信息 ---"
 _bd="${BAA_TGT:-/odm/etc/charger/BAA_config_$(cfg_get dev_code xuanyuan).json}"

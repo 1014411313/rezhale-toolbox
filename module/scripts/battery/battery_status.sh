@@ -71,7 +71,19 @@ _tgb=$(cat /sys/class/xm_power/charger/smart_charge/board_temp 2>/dev/null); cas
 echo "thermal_temp=$_tgc"
 echo "thermal_temp_board=$_tgb"
 echo "freepps=$(cfg_get freepps 0)"
-echo "freepps_runtime=unavailable"
+_freepps_runtime=unavailable
+_freepps_value=
+_freepps_extra=
+if {
+  IFS= read -r _freepps_value || [ -n "$_freepps_value" ]
+  _freepps_read_status=$?
+  IFS= read -r _freepps_extra
+  _freepps_extra_status=$?
+  [ "$_freepps_read_status" -eq 0 ] && [ "$_freepps_extra_status" -ne 0 ] && [ -z "$_freepps_extra" ]
+} 2>/dev/null < /data/adb/modules/freepps/free; then
+  case "$_freepps_value" in 0|1) _freepps_runtime=$_freepps_value ;; esac
+fi
+echo "freepps_runtime=$_freepps_runtime"
 echo "fast_w=$FAST_W"
 echo "mid_w=$MID_W"
 echo "slow_w=$SLOW_W"

@@ -52,7 +52,7 @@ THERMAL_CTX=""
 IS_DAEMON=0
 
 BUILD_VER=$(grep -m1 '^version=' "$PROP_FILE" 2>/dev/null | cut -d= -f2 | tr -d '\r')
-[ -n "$BUILD_VER" ] || BUILD_VER="4.0.0"
+[ -n "$BUILD_VER" ] || BUILD_VER="4.0.1"
 
 if [ -f "$CONFDIR/mtk_fix" ]; then MTK_MODE=1; else MTK_MODE=0; fi
 

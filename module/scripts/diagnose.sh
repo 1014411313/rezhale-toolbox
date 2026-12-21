@@ -51,7 +51,7 @@ if [ ! -d "$WORK" ]; then
 fi
 
 frame_mid
-printf ' - 热炸了工具箱 4.0.0\n'
+printf ' - 热炸了工具箱 4.0.1\n'
 printf ' - 诊断与日志采集\n'
 frame_mid
 

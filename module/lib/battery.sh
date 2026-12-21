@@ -390,8 +390,13 @@ THERMAL_GATE_FILE=$MODDIR/state/thermal_gate
 POWER_MECH=$(cfg_get power_mech curr)
 
 slot_letter() {
-  _s=$(getprop ro.boot.slot_suffix)
-  echo "${_s#_}"
+  local suffix
+  suffix=$(getprop ro.boot.slot_suffix 2>/dev/null) || return 1
+  case "$suffix" in
+    a|_a) echo a ;;
+    b|_b) echo b ;;
+    *) return 1 ;;
+  esac
 }
 
 baa_state() {
@@ -1115,6 +1120,7 @@ baa_detect_target() {
 [ -f "$BAA_TGT" ] || baa_detect_target 2>/dev/null
 
 BT_CODES="xuanyuan dada haotian nezha myron annibale bixi onyx popsicle miro songyuan warsaw pudding pandora byron"
+BT_DTBO_CODES="xuanyuan dada haotian nezha myron annibale bixi onyx popsicle miro songyuan warsaw pudding pandora byron venice hongkong madrid athens dali prague zorn"
 
 bt_print() {
   if command -v print >/dev/null 2>&1; then print "$@"; else ui_print "$@"; fi
@@ -1137,6 +1143,13 @@ bt_dev_name() {
     pudding)  echo "小米17" ;;
     pandora)  echo "小米17 Pro" ;;
     byron)    echo "小米17 Max" ;;
+    venice)   echo "小米18" ;;
+    hongkong) echo "小米18 Pro" ;;
+    madrid)   echo "小米18 Pro Max" ;;
+    athens)   echo "Redmi K100 Pro" ;;
+    dali)     echo "Redmi K80 Ultra" ;;
+    prague)   echo "Redmi K90 Max" ;;
+    zorn)     echo "Redmi K80" ;;
     *)        echo "未知机型" ;;
   esac
 }
@@ -1147,12 +1160,27 @@ bt_detect_device() {
   BT_NM=$(getprop ro.product.name)
   BT_MODEL=$(getprop ro.product.model)
   BT_CODE=""
+  BT_DTBO_CODE=""
+  for _c in $BT_DTBO_CODES; do
+    if [ "$BT_DEV" = "$_c" ] || [ "$BT_VD" = "$_c" ] || [ "$BT_NM" = "$_c" ]; then
+      BT_DTBO_CODE=$_c
+      break
+    fi
+  done
   for _c in $BT_CODES; do
     if [ "$BT_DEV" = "$_c" ] || [ "$BT_VD" = "$_c" ] || [ "$BT_NM" = "$_c" ]; then
       BT_CODE=$_c
       break
     fi
   done
+  if [ -n "$BT_DTBO_CODE" ] && [ -f "$MODDIR/assets/dtbo/$BT_DTBO_CODE.img" ]; then
+    BT_DTBO_SUPPORTED=1
+    BT_DTBO_NAME=$(bt_dev_name "$BT_DTBO_CODE")
+  else
+    BT_DTBO_SUPPORTED=0
+    BT_DTBO_CODE=""
+    BT_DTBO_NAME="未知机型"
+  fi
   if [ -n "$BT_CODE" ]; then
     BT_SUPPORTED=1
     BT_NAME=$(bt_dev_name "$BT_CODE")
@@ -1223,35 +1251,17 @@ bt_key_choice() {
   _lbl_up="${2:-刷入}"
   _lbl_dn="${3:-跳过}"
   case "$_secs" in ''|*[!0-9]*) _secs=30 ;; esac
-  _TO=""
-  if command -v timeout >/dev/null 2>&1; then
-    _TO="timeout"
-  elif [ -x /data/adb/ksu/bin/busybox ]; then
-    _TO="/data/adb/ksu/bin/busybox timeout"
-  elif [ -x /data/adb/magisk/busybox ]; then
-    _TO="/data/adb/magisk/busybox timeout"
-  elif command -v busybox >/dev/null 2>&1; then
-    _TO="busybox timeout"
-  elif command -v getevent >/dev/null 2>&1; then
-    _TO=""
-  else
-    BT_KEY_RESULT=skip
-    return
-  fi
+  [ -n "$XBT_TIMEOUT" ] && command -v getevent >/dev/null 2>&1 || return 0
   _start=$(date +%s)
   _end=$(( _start + _secs ))
   _hard=$(( _secs + 15 ))
   _said10=0
   _said5=0
   while [ "$(date +%s)" -lt "$_end" ]; do
-    if [ -n "$_TO" ]; then
-      _ev=$($_TO 1 getevent -qlc 1 2>/dev/null)
-    else
-      _ev=$(getevent -qlc 1 2>/dev/null)
-    fi
+    _ev=$(_xbt_run 1 getevent -qlc 1 2>/dev/null) || _ev=""
     case "$_ev" in
-      *KEY_VOLUMEUP*) BT_KEY_RESULT=up; return ;;
-      *KEY_VOLUMEDOWN*) BT_KEY_RESULT=down; return ;;
+      *KEY_VOLUMEUP*DOWN*) BT_KEY_RESULT=up; return ;;
+      *KEY_VOLUMEDOWN*DOWN*) BT_KEY_RESULT=down; return ;;
     esac
     [ $(( $(date +%s) - _start )) -gt "$_hard" ] && break
     _rem=$(( _end - $(date +%s) ))
@@ -1272,6 +1282,10 @@ bt_flash_dtbo() {
   _slot="$2"
   if ! bt_is_hyperos4; then
     bt_print "  !! 当前系统不是 HyperOS 4，内置解容 DTBO 仅支持 HyperOS 4，已中止"
+    return 1
+  fi
+  if [ -z "$_slot" ] || [ "$_slot" != "$(slot_letter)" ]; then
+    bt_print "  !! 无法确认当前启动分区，已跳过刷入"
     return 1
   fi
   _dev="/dev/block/by-name/dtbo_$_slot"
@@ -1343,14 +1357,20 @@ bt_flash_dtbo() {
 
 bt_dtbo_flow() {
   _base="$MODDIR"
-  _img="$_base/assets/dtbo/$BT_CODE.img"
-  [ -f "$_img" ] || { bt_print " - DTBO: 安装包不含 $BT_CODE 镜像，跳过"; return 0; }
+  _img="$_base/assets/dtbo/$BT_DTBO_CODE.img"
+  [ -f "$_img" ] || { bt_print " - DTBO: 安装包不含 $BT_DTBO_CODE 镜像，跳过"; return 0; }
   mkdir -p "$_base/state/dtbo" 2>/dev/null
 
   if ! bt_is_hyperos4; then
     bt_print " - DTBO: 当前系统不是 HyperOS 4"
     bt_print "   内置解容 DTBO 仅支持 HyperOS 4，已跳过刷入"
     echo "os_not_hyperos4" > "$_base/state/dtbo_choice" 2>/dev/null
+    return 0
+  fi
+
+  if ! _slot=$(slot_letter) || [ "$_slot" != "${BT_DTBO_SLOT-$_slot}" ]; then
+    bt_print " - DTBO: 无法确认当前启动分区，已跳过刷入，继续安装模块"
+    echo "unknown_slot" > "$_base/state/dtbo_choice" 2>/dev/null
     return 0
   fi
 
@@ -1362,9 +1382,6 @@ bt_dtbo_flow() {
     return 0
   fi
 
-  _slot=$(getprop ro.boot.slot_suffix)
-  _slot=${_slot#_}
-  [ -z "$_slot" ] && _slot=b
   _devc="/dev/block/by-name/dtbo_$_slot"
   _fsz=$(stat -c %s "$_img" 2>/dev/null)
   _cur=""
@@ -1416,16 +1433,15 @@ bt_install() {
     bt_print " - 电池解容：支持 $BT_NAME ($BT_CODE)"
   else
     bt_print " "
-    bt_print " - 电池解容：不支持该机型解容"
+    bt_print " - 电池解容：不支持该机型的电池控制"
     bt_print "   当前设备 $BT_MODEL (dev=$BT_DEV)"
-    bt_print "   已跳过解容流程，仅安装热炸了工具箱"
+    [ "$BT_DTBO_SUPPORTED" = "1" ] && bt_print " - DTBO：支持 $BT_DTBO_NAME ($BT_DTBO_CODE)"
   fi
 
   bt_deploy_payload
 
   if [ "$BT_SUPPORTED" = "1" ]; then
     bt_set_kv dev_code "$BT_CODE"
-    bt_dtbo_flow
   else
     bt_set_kv dev_code unsupported
     bt_set_kv unlock 0
@@ -1433,6 +1449,7 @@ bt_install() {
     bt_set_kv freepps 0
         rm -rf "$MODDIR/state" 2>/dev/null
   fi
+  [ "$BT_DTBO_SUPPORTED" = "1" ] && bt_dtbo_flow
 }
 
 bt_service_start() {
@@ -1503,9 +1520,31 @@ bt_service_start() {
 }
 
 bt_uninstall() {
-  [ -f "$BTCONF" ] || return 0
+  _bt_uninstall_status=0
+  _freepps_restore_needed=0
+  [ "$(cfg_get freepps 0)" = "1" ] && _freepps_restore_needed=1
+  [ "$(cat /data/adb/modules/freepps/free 2>/dev/null)" = "1" ] && _freepps_restore_needed=1
+  for _freepps_node in /sys/class/qcom-battery/pd_verifed /sys/class/Charging_Adapter/pd_adapter/usbpd_verifed; do
+    [ "$(cat "$_freepps_node" 2>/dev/null)" = "1" ] && _freepps_restore_needed=1
+  done
+  if [ "$_freepps_restore_needed" = "1" ] && ! sh "$MODDIR/scripts/battery/battery_freepps.sh" restore >>"$BTLOG" 2>&1; then
+    log "uninstall: battery_freepps restore failed"
+    _bt_uninstall_status=1
+  fi
+  _freepps_pattern="$MODDIR/bin/freepps"
+  xbt_kill "$_freepps_pattern" "$_freepps_pattern"
+  _freepps_wait=0
+  while [ -n "$(xbt_pids "$_freepps_pattern" "$_freepps_pattern")" ] && [ "$_freepps_wait" -lt 5 ]; do
+    sleep 1
+    _freepps_wait=$((_freepps_wait + 1))
+  done
+  if [ -n "$(xbt_pids "$_freepps_pattern" "$_freepps_pattern")" ]; then
+    log "uninstall: current FreePPS process did not exit"
+    _bt_uninstall_status=1
+  fi
+  [ -f "$BTCONF" ] || return "$_bt_uninstall_status"
   if grep -q '^dev_code=unsupported' "$BTCONF" 2>/dev/null; then
-    return 0
+    return "$_bt_uninstall_status"
   fi
   _bk="/sdcard/Download/rezhaletoolbox_battery_uninstall_$(date +%Y%m%d_%H%M%S)"
   mkdir -p "$_bk" 2>/dev/null
@@ -1518,7 +1557,7 @@ bt_uninstall() {
   setprop ctl.restart batteryantiaging 2>/dev/null
   sh "$MODDIR/scripts/battery/battery_fv.sh" stop 2>/dev/null
   sh "$MODDIR/scripts/battery/battery_cycle.sh" stop 2>/dev/null
-  for _pat in "$MODDIR/scripts/battery/battery_charge\.sh" "$MODDIR/scripts/battery/battery_watchdog\.sh" "$MODDIR/scripts/battery/battery_apl\.sh" "$MODDIR/scripts/battery/battery_cloud\.sh" "$MODDIR/scripts/battery/battery_fv\.sh" "$MODDIR/scripts/battery/battery_fv_handler\.sh"; do
+  for _pat in "$MODDIR/scripts/battery/battery_charge\.sh" "$MODDIR/scripts/battery/battery_watchdog\.sh" "$MODDIR/scripts/battery/battery_apl\.sh" "$MODDIR/scripts/battery/battery_cloud\.sh" "$MODDIR/scripts/battery/battery_fv\.sh" "$MODDIR/scripts/battery/battery_fv_handler\.sh" "$MODDIR/bin/freepps"; do
     xbt_kill "$_pat" "$_pat"
   done
   restore_current_limit 2>/dev/null
@@ -1576,7 +1615,7 @@ bt_uninstall() {
   fi
   rm -f "$BTSTATE"/*.pid "$BTSTATE"/thermal_prev "$BTSTATE"/thermal_restore_active 2>/dev/null
   rm -rf "$BTSTATE/cloud_quarantine" 2>/dev/null
-  return 0
+  return "$_bt_uninstall_status"
 }
 
 bt_post_fs_data() {

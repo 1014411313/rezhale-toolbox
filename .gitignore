@@ -68,3 +68,16 @@ attic/dist/HyperOS_XJ_New/bin/baa_crypt
 /build_module/
 /build_k5app/
 /dist/
+
+# 清理：历史源码与旧原型仅保留本地，不进入当前发行树
+/attic/
+/web/
+/.repository-archive/
+/docs/界面说明.md
+/docs/界面契约.md
+/tools/package_k5app.py
+/tools/package_module.py
+/tools/module_scripts/
+/state/latest.json
+/state/bugs*.json*
+/state/release-archive*.json.gz

@@ -102,7 +102,7 @@ assert.doesNotMatch(html, /\b(?:tar\s+[^\n]*\/sdcard\/Download|(?:exec|ksu\.exec
 
 assert.match(uninstall, /uninstall\.sh/,'F23 确认提示说明真实 uninstall.sh');
 assert.match(uninstallRun, /ensureRoot\s*\(/,'F23 卸载脚本前检查 Root');
-assert.match(uninstallRun, /nohup sh '\$\{MODDIR\}\/uninstall\.sh'/,'F23 卸载实际启动新模块 uninstall.sh');
+assert.match(uninstallRun, /nohup sh '\$\{MODDIR\}\/action\.sh'/,'F23 卸载实际启动模块一键清理 action.sh');
 assert.match(uninstallRun, /rezhaletoolbox_uninstall\.out/,'F23 轮询新命名卸载输出');
 assert.doesNotMatch(uninstall, /流程预览|模拟/,'F23 卸载确认不再宣称模拟');
 assert.doesNotMatch(html, /HX_uninstall|HyperOS_XJ_uninstall\.log|\/data\/local\/tmp\/HX_diag/,'F22/F23 不得使用旧任务日志路径');

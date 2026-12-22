@@ -135,7 +135,7 @@ refresh_wireless_orig() {
 }
 
 restore_nodes() {
-    local o wo ok=1
+    local o wo ok=1 p
     [ -f "$CONFDIR/mtk_fix" ] && return 0
     o=$(cat "$CONFDIR/rt_charge_orig" 2>/dev/null)
     wo=$(cat "$WIRELESS_ORIG" 2>/dev/null)
@@ -153,19 +153,38 @@ restore_nodes() {
     if [ "$(cat "$STATE" 2>/dev/null)" = "off" ] && [ "$(nodes_ok 0 0)" = "1" ] && [ "$ok" = "1" ]; then
         return 0
     fi
-    wnode "$WIRED_TH" 0
-    wnode "$WIRELESS_TH" 0
-    wnode "$WIRED_CTRL" 0
-    wnode "$WIRELESS_CTRL" 0
+    ok=1
+    wnode "$WIRED_TH" 0 || [ ! -e "$WIRED_TH" ] || ok=0
+    wnode "$WIRELESS_TH" 0 || [ ! -e "$WIRELESS_TH" ] || ok=0
+    wnode "$WIRED_CTRL" 0 || [ ! -e "$WIRED_CTRL" ] || ok=0
+    wnode "$WIRELESS_CTRL" 0 || [ ! -e "$WIRELESS_CTRL" ] || ok=0
     case "$o" in
         ''|*[!0-9]*) ;;
-        *) wnode "$WIRED_CURR" "$o"; wnode "$WIRED_CURR2" "$o" ;;
+        *)
+            wnode "$WIRED_CURR" "$o" || [ ! -e "$WIRED_CURR" ] || ok=0
+            wnode "$WIRED_CURR2" "$o" || [ ! -e "$WIRED_CURR2" ] || ok=0
+            ;;
     esac
     case "$wo" in
         ''|*[!0-9]*) ;;
-        *) wnode "$WIRELESS_CURR" "$wo" ;;
+        *) wnode "$WIRELESS_CURR" "$wo" || [ ! -e "$WIRELESS_CURR" ] || ok=0 ;;
     esac
-    printf 'off' > "$STATE" 2>/dev/null
+    for p in "$WIRED_TH" "$WIRELESS_TH" "$WIRED_CTRL" "$WIRELESS_CTRL"; do
+        [ ! -e "$p" ] || [ "$(cat "$p" 2>/dev/null)" = "0" ] || ok=0
+    done
+    case "$o" in
+        ''|*[!0-9]*) ;;
+        *)
+            [ ! -e "$WIRED_CURR" ] || [ "$(cat "$WIRED_CURR" 2>/dev/null)" = "$o" ] || ok=0
+            [ ! -e "$WIRED_CURR2" ] || [ "$(cat "$WIRED_CURR2" 2>/dev/null)" = "$o" ] || ok=0
+            ;;
+    esac
+    case "$wo" in
+        ''|*[!0-9]*) ;;
+        *) [ ! -e "$WIRELESS_CURR" ] || [ "$(cat "$WIRELESS_CURR" 2>/dev/null)" = "$wo" ] || ok=0 ;;
+    esac
+    [ "$ok" = "1" ] || return 1
+    printf 'off' > "$STATE" 2>/dev/null || return 1
     return 0
 }
 
@@ -330,8 +349,12 @@ case "$CMD" in
     off|restore)
         bt_stop_apl
         bt_stop_guard
-        restore_current_limit 2>/dev/null
-        restore_control_limit 2>/dev/null
+        if [ -s "$MODDIR/state/direct_current_defaults" ] && ! restore_current_limit 2>/dev/null; then
+            exit 1
+        fi
+        if [ -s "$MODDIR/state/direct_control_defaults" ] && ! restore_control_limit 2>/dev/null; then
+            exit 1
+        fi
         restore_nodes
         ;;
     status)

@@ -1804,7 +1804,7 @@ function logOp(action){
     exec(`mkdir -p '${MODDIR}/log' 2>/dev/null; printf '%s [UI] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" '${a}' >> '${MODDIR}/log/core.log' 2>/dev/null; true`);
   }catch(e){}
 }
-let settings={}, gameApps=[], settingsLoaded=false, nativePowerUnsupported=false;
+let settings={}, gameApps=[], settingsLoaded=false, nativePowerUnsupported=true, mtkModeEnabled=false;
 let chargeDraft=null,powerDraft=null,gameDraft=null,bypassDraft=null;
 
 const LEVELS=[
@@ -1831,6 +1831,7 @@ const MODE_NAMES={default:'系统默认',unlimited:'无限制',level_1:'一档',
 const BTSCRIPTS=MODDIR+'/scripts/battery';
 const CHARGE_LEVELS=[{id:'default',l:'系统默认',t:'随系统'},...LEVELS];
 const CYCLE_PRESETS=[{v:'20',l:'20'},{v:'50',l:'50'},{v:'80',l:'80'},{v:'200',l:'200'},{v:'custom',l:'自定义',t:'1~9999'}];
+function nativePowerAvailable(){return !mtkModeEnabled&&!nativePowerUnsupported;}
 const batteryPreview={supported:false,cycle:'',unlock:false,cloud:false,freepps:false,fv:false,pss:false};
 let cellBattery={health:null,remaining:null,full:null,cycles:null};
 let _btRefreshing=false;
@@ -1907,6 +1908,8 @@ function setBatteryControls(enabled){
   }
 }
 function clearBatteryReadings(timedOut=false){
+  nativePowerUnsupported=true;
+  if(typeof applyMtkMode==='function')applyMtkMode(mtkModeEnabled,nativePowerUnsupported);
   setBatteryControls(false);
   cellBattery={health:null,remaining:null,full:null,cycles:null};
   const setRead=id=>{const el=document.getElementById(id);if(el)el.textContent='—';};
@@ -1928,6 +1931,8 @@ async function refreshBattery(){
       clearBatteryReadings(r && (r.errno===-2 || /^timeout after /i.test(r.stderr)));
       return;
     }
+    nativePowerUnsupported=kv.node_ok!=='1';
+    if(typeof applyMtkMode==='function')applyMtkMode(mtkModeEnabled,nativePowerUnsupported);
     const unsupported=kv.dev_code==='unsupported';
     batteryPreview.unlock=kv.unlock==='1';
     batteryPreview.cloud=kv.cloud_guard==='1';
@@ -3108,8 +3113,8 @@ function renderChips(containerId, items, current, onSelect){
   if(!el) return;
   el.innerHTML=items.map(i=>`<div class="chip${current===i.id?' active':''}" role="button" tabindex="0" aria-pressed="${current===i.id}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="${onSelect}('${i.id}')"><span>${i.l}</span>${i.t?`<span class="chip-t">${i.t}</span>`:''}</div>`).join('');
 }
-async function selectPowerMode(id){if(document.getElementById('power_on').checked===false)return;if(id==='custom'){const e=document.getElementById('power_custom_w');if(e&&!(parseInt(e.value,10)>0))e.value=settings.power_custom_w||30;}if(powerDraft){powerDraft.mode=id;const preset=POWER_MODES.find(mode=>mode.id===id);const watts=preset&&parseInt(preset.l,10);powerDraft.watts=Number.isInteger(watts)?watts:Number(document.getElementById('power_custom_w').value)||powerDraft.watts;document.getElementById('power_custom_w').value=powerDraft.watts;renderChips('powerModeChips',POWER_MODES,id,'selectPowerMode');if(typeof syncPowerDraftReading==='function')syncPowerDraftReading();return;}renderChips('powerModeChips',POWER_MODES,id,'selectPowerMode');if(!(await save({power_mode:id})))renderChips('powerModeChips',POWER_MODES,settings.power_mode||'inf','selectPowerMode');updateSubs();}
-async function onPowerCustom(apply){if(document.getElementById('power_on').checked===false)return;const e=document.getElementById('power_custom_w');let v=parseInt(e&&e.value,10);if(isNaN(v))v=parseInt(settings.power_custom_w,10)||30;v=Math.max(5,Math.min(120,v));if(e)e.value=v;renderChips('powerModeChips',POWER_MODES,'custom','selectPowerMode');if(powerDraft){powerDraft.watts=v;powerDraft.mode='custom';if(typeof syncPowerDraftReading==='function')syncPowerDraftReading();return;}if(!(await save({power_custom_w:v,power_mode:'custom'}))){if(e)e.value=settings.power_custom_w||30;renderChips('powerModeChips',POWER_MODES,settings.power_mode||'inf','selectPowerMode');}updateSubs();}
+async function selectPowerMode(id){if(!nativePowerAvailable()||document.getElementById('power_on').checked===false)return;if(id==='custom'){const e=document.getElementById('power_custom_w');if(e&&!(parseInt(e.value,10)>0))e.value=settings.power_custom_w||30;}if(powerDraft){powerDraft.mode=id;const preset=POWER_MODES.find(mode=>mode.id===id);const watts=preset&&parseInt(preset.l,10);powerDraft.watts=Number.isInteger(watts)?watts:Number(document.getElementById('power_custom_w').value)||powerDraft.watts;document.getElementById('power_custom_w').value=powerDraft.watts;renderChips('powerModeChips',POWER_MODES,id,'selectPowerMode');if(typeof syncPowerDraftReading==='function')syncPowerDraftReading();return;}renderChips('powerModeChips',POWER_MODES,id,'selectPowerMode');if(!(await save({power_mode:id})))renderChips('powerModeChips',POWER_MODES,settings.power_mode||'inf','selectPowerMode');updateSubs();}
+async function onPowerCustom(apply){if(!nativePowerAvailable()||document.getElementById('power_on').checked===false)return;const e=document.getElementById('power_custom_w');let v=parseInt(e&&e.value,10);if(isNaN(v))v=parseInt(settings.power_custom_w,10)||30;v=Math.max(5,Math.min(120,v));if(e)e.value=v;renderChips('powerModeChips',POWER_MODES,'custom','selectPowerMode');if(powerDraft){powerDraft.watts=v;powerDraft.mode='custom';if(typeof syncPowerDraftReading==='function')syncPowerDraftReading();return;}if(!(await save({power_custom_w:v,power_mode:'custom'}))){if(e)e.value=settings.power_custom_w||30;renderChips('powerModeChips',POWER_MODES,settings.power_mode||'inf','selectPowerMode');}updateSubs();}
 function stagePowerCustom(){onPowerCustom();}
 function stagePowerRange(input){
   if(!powerDraft||!powerDraft.enabled)return;
@@ -3128,7 +3133,7 @@ function syncPowerDraftReading(){
 }
 function openPowerDraft(){powerDraft={enabled:settings.power_on===true,mode:settings.power_mode||'inf',watts:Number(settings.power_custom_w)||30};document.getElementById('power_on').checked=powerDraft.enabled;document.getElementById('power_custom_w').value=powerDraft.watts;renderChips('powerModeChips',POWER_MODES,powerDraft.mode,'selectPowerMode');const b=document.getElementById('applyPowerDraftButton');if(b){b.textContent='应用功率';b.onclick=applyPowerDraft;b.disabled=false;}updatePowerControls();}
 function cancelPowerDraft(){powerDraft=null;document.getElementById('power_on').checked=settings.power_on===true;document.getElementById('power_custom_w').value=settings.power_custom_w||30;renderChips('powerModeChips',POWER_MODES,settings.power_mode||'inf','selectPowerMode');const b=document.getElementById('applyPowerDraftButton');if(b){b.textContent='应用功率';b.onclick=applyPowerDraft;}updatePowerControls();closeSheet();}
-async function applyPowerDraft(){if(!powerDraft||typeof _sheetCtx!=='undefined'&&_sheetCtx?.busy)return;const button=document.getElementById('applyPowerDraftButton');if(button)button.disabled=true;const draft={...powerDraft};const saved=await save({power_on:draft.enabled,power_mode:draft.mode,power_custom_w:draft.watts});if(saved){powerDraft=null;closeSheet();return;}if(button){button.disabled=false;button.textContent='重试';button.onclick=applyPowerDraft;}}
+async function applyPowerDraft(){if(!powerDraft||typeof _sheetCtx!=='undefined'&&_sheetCtx?.busy)return;if(!nativePowerAvailable()){toast('当前充电节点不可用');cancelPowerDraft();return;}const button=document.getElementById('applyPowerDraftButton');if(button)button.disabled=true;const draft={...powerDraft};const saved=await save({power_on:draft.enabled,power_mode:draft.mode,power_custom_w:draft.watts});if(saved){powerDraft=null;closeSheet();return;}if(button){button.disabled=false;button.textContent='重试';button.onclick=applyPowerDraft;}}
 
 function captureSettingsPatch(fields){
   const patch={};
@@ -3975,7 +3980,7 @@ async function doDiagnose(){
 }
 function confirmUninstallModule(){
   if(typeof document.querySelector==='function'&&document.querySelector('.task-modal[data-task="uninstall"]'))return;
-  const ov=_mkModal('卸载模块','将执行 uninstall.sh：\n\n· 停止温控核心进程\n· 还原原厂温控配置与充电电流\n· 卸载配套 APK（com.rezhale.toolbox，本页面将随之关闭）\n\n此操作不可撤销，确定继续吗？');
+  const ov=_mkModal('卸载模块','将执行 uninstall.sh：\n\n· 停止温控核心并还原原厂温控配置与充电电流\n· 卸载配套 APK 并删除其应用数据\n· 清除模块配置、日志、诊断包和电池快照\n· 保留共享 DTBO 备份以便手动恢复\n\n安装新签名版本会删除旧签名 APK 的应用数据。此操作不可撤销，确定继续吗？');
   ov.dataset.task='uninstall';
   document.body.appendChild(ov);
   ov.__out.style.minHeight='0';
@@ -3990,7 +3995,7 @@ function confirmUninstallModule(){
 }
 async function runUninstallScript(){
   if(!await ensureRoot())return;
-  const ov=_mkProgress('正在卸载模块','已启动 uninstall.sh：停止核心 → 还原原厂温控 → 卸载配套 APK');
+  const ov=_mkProgress('正在卸载模块','已启动一键清理：停止核心 → 还原原厂温控 → 卸载 APK 与清理模块残留');
   ov.dataset.task='uninstall';
   const out=ov.__out;
   const btn=_modalBtn(ov,'卸载中',false,null);
@@ -3999,28 +4004,32 @@ async function runUninstallScript(){
   const log='/data/local/tmp/rezhaletoolbox_uninstall.out';
   ov.setStep('提交执行',5);
   try{
-    await exec(`nohup sh '${MODDIR}/uninstall.sh' > '${log}' 2>&1 &`);
-    logOp('卸载模块｜已启动 uninstall.sh（后台执行）');
+    await exec(`nohup sh '${MODDIR}/action.sh' --confirmed > '${log}' 2>&1 &`);
+    logOp('卸载模块｜已启动 action.sh 一键卸载（后台执行）');
   }catch(e){
     out.textContent='启动失败：'+e;
     ov.finish(false,'启动失败');endBtn('关闭');
-    logOp('卸载模块｜启动 uninstall.sh 失败｜'+String(e));return;
+    logOp('卸载模块｜启动 action.sh 一键卸载失败｜'+String(e));return;
   }
-  let last='',finished=false;
+  let last='',finished=false,failed=false;
+  const resultFile='/data/local/tmp/rezhaletoolbox_uninstall.result';
   for(let i=0;i<50;i++){
     if(ov.__taskToken&&!ov.__taskToken.active)return;
     ov.setStep(i<5?'停止温控核心':(i<30?'还原原厂温控与充电电流':'卸载配套 APK'),Math.min(95,8+(i+1)*2));
     await new Promise(function(res){setTimeout(res,600);});
-    let t='';
+    let t='',status='';
     try{const r1=await exec(`cat '${log}' 2>/dev/null`);t=((r1&&r1.stdout)||'');}catch(e){}
+    try{const r2=await exec(`cat '${resultFile}' 2>/dev/null`);status=((r2&&r2.stdout)||'').trim();}catch(e){}
     if(t&&t!==last){last=t;out.textContent=t;try{out.scrollTop=out.scrollHeight;}catch(e){}}
-    if(t.indexOf('卸载完成')>=0){finished=true;break;}
+    if(status==='success'){finished=true;break;}
+    if(status==='failure'){failed=true;break;}
   }
   if(ov.__taskToken&&!ov.__taskToken.active)return;
   if(!last)out.textContent='（暂无输出，脚本可能仍在执行）';
-  logOp('卸载模块｜输出采集结束｜'+(last?('有输出('+last.length+'字符)'):'无输出'));
-  out.textContent+=finished?'\n\n▶ 卸载流程已结束，本页面可能随时关闭。':'\n\n▶ 未检测到完成标记，脚本可能仍在后台执行；若 APK 已被卸载，本页面将自动关闭。';
-  ov.finish(finished,finished?'卸载完成':'输出采集结束');
+  logOp('卸载模块｜输出采集结束｜'+(last?('有输出('+last.length+'字符)'):'无输出')+'｜'+(finished?'成功':(failed?'失败':'超时')));
+  out.textContent+=(finished?'\n\n▶ 卸载完成，Root 管理器移除标记已写入。':(failed?'\n\n▶ 卸载失败，模块未标记移除。请先处理上方错误后重试。':'\n\n▶ 未收到卸载结果，流程可能仍在运行。'));
+  if(finished||failed){try{await exec(`rm -f '${resultFile}' '${log}' 2>/dev/null`);}catch(e){}}
+  ov.finish(finished,finished?'卸载完成':(failed?'卸载失败':'等待超时'));
   endBtn('关闭');
 }
 
@@ -4102,7 +4111,9 @@ function confirmBypass(){
 async function toggleBypass(){
   const el=document.getElementById('bypass_manual');
   const previous=!el.checked;
+  if(!nativePowerAvailable()){el.checked=previous;toast('当前充电节点不可用');return;}
   if(el.checked && !(await confirmBypass())){ el.checked=false; return; }
+  if(!nativePowerAvailable()){el.checked=previous;toast('当前充电节点不可用');return;}
   
   let ok=false, tail='';
   try{
@@ -4246,9 +4257,10 @@ async function onBypassInput(){
 function openBypassDraft(){bypassDraft={game:settings.game_bypass===true,on:Number(settings.bypass_temp_on)||0,off:Number(settings.bypass_temp_off)||0,percent:Number(settings.bypass_level)||0,current:Math.round((Number(settings.bypass_current)||500000)/1000)};document.getElementById('game_bypass').checked=bypassDraft.game;document.getElementById('bypass_temp_on').value=bypassDraft.on;document.getElementById('bypass_temp_off').value=bypassDraft.off;document.getElementById('bypass_level').value=bypassDraft.percent;document.getElementById('bypass_current_ma').value=bypassDraft.current;const b=document.getElementById('applyBypassDraftButton');if(b){b.textContent='保存旁路规则';b.onclick=applyBypassDraft;b.disabled=false;}}
 function stageBypassCurrent(input){if(!bypassDraft){input.value=Math.max(500,Math.min(3000,parseInt(input.value,10)||500));save({bypass_current:input.value*1000});return;}const value=Number(input.value);if(!Number.isInteger(value)||value<500||value>3000){input.value=bypassDraft.current;toast('旁路电流须为 500–3000 mA');return;}bypassDraft.current=value;}
 function cancelBypassDraft(){bypassDraft=null;document.getElementById('game_bypass').checked=settings.game_bypass===true;document.getElementById('bypass_temp_on').value=settings.bypass_temp_on||0;document.getElementById('bypass_temp_off').value=settings.bypass_temp_off||0;document.getElementById('bypass_level').value=settings.bypass_level||0;document.getElementById('bypass_current_ma').value=Math.round((Number(settings.bypass_current)||500000)/1000);const b=document.getElementById('applyBypassDraftButton');if(b){b.textContent='保存旁路规则';b.onclick=applyBypassDraft;}closeSheet();}
-async function applyBypassDraft(){if(!bypassDraft||typeof _sheetCtx!=='undefined'&&_sheetCtx?.busy)return;const button=document.getElementById('applyBypassDraftButton');if(button)button.disabled=true;const draft={...bypassDraft},previousOn=settings.game_bypass===true||(Number(settings.bypass_temp_on)||0)>0||(Number(settings.bypass_level)||0)>0;if((draft.on>0||draft.percent>0||draft.game)&&!previousOn&&!draft.confirmed&&!await confirmBypass()){if(button)button.disabled=false;return;}const saved=await save({game_bypass:draft.game,bypass_temp_on:draft.on,bypass_temp_off:draft.off,bypass_level:draft.percent,bypass_current:draft.current*1000});if(saved){bypassDraft=null;closeSheet();return;}if(button){button.disabled=false;button.textContent='重试';button.onclick=applyBypassDraft;}}
+async function applyBypassDraft(){if(!bypassDraft||typeof _sheetCtx!=='undefined'&&_sheetCtx?.busy)return;if(!nativePowerAvailable()){toast('当前充电节点不可用');cancelBypassDraft();return;}const button=document.getElementById('applyBypassDraftButton');if(button)button.disabled=true;const draft={...bypassDraft},previousOn=settings.game_bypass===true||(Number(settings.bypass_temp_on)||0)>0||(Number(settings.bypass_level)||0)>0;if((draft.on>0||draft.percent>0||draft.game)&&!previousOn&&!draft.confirmed&&!await confirmBypass()){if(button)button.disabled=false;return;}if(!nativePowerAvailable()){if(button)button.disabled=false;cancelBypassDraft();return;}const saved=await save({game_bypass:draft.game,bypass_temp_on:draft.on,bypass_temp_off:draft.off,bypass_level:draft.percent,bypass_current:draft.current*1000});if(saved){bypassDraft=null;closeSheet();return;}if(button){button.disabled=false;button.textContent='重试';button.onclick=applyBypassDraft;}}
 
 function applyMtkMode(on,nativeUnsupported){
+  mtkModeEnabled=!!on;
   ['chargeCard','powerCard','bypassCard'].forEach(function(id){
     const el=document.getElementById(id);
     if(!el) return;
@@ -4331,6 +4343,7 @@ function updatePowerControls(){
 }
 async function togglePower(){
   const el=document.getElementById('power_on'),previous=!el.checked;
+  if(!nativePowerAvailable()){el.checked=previous;toast('当前充电节点不可用');return;}
   if(powerDraft){powerDraft.enabled=el.checked;updatePowerControls();return;}
   if(!(await save({power_on:el.checked})))el.checked=previous;
   updatePowerControls();
@@ -4563,8 +4576,6 @@ async function load(){
   if(dsub) dsub.textContent=dm?dm.l:'系统默认';
   const bp=await exec(`cat ${MODDIR}/config/bypass_manual 2>/dev/null`);
   document.getElementById('bypass_manual').checked=bp.stdout.trim()==='1';
-  const batterySupport=await exec(`cat ${MODDIR}/config/battery.conf 2>/dev/null`);
-  nativePowerUnsupported=/^dev_code=unsupported$/m.test(batterySupport.stdout||'');
   const rt=await exec(`cat ${MODDIR}/config/runtime.json 2>/dev/null`);
   if(rt.stdout.trim())try{
     const i=JSON.parse(rt.stdout.trim());

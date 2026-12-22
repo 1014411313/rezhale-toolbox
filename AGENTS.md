@@ -3,7 +3,7 @@
 ## 项目
 
 - 产品名：热炸了工具箱。
-- 当前正式版：Android `4.0.0 / 5220`，模块 `4.0.0 / 522`，模块 ID `rezhaletoolbox`。
+- 当前正式版：Android `4.0.0 / 5220`，模块 `4.0.0 / 522`，模块 ID `rezhaletoolbox`。当前测试版（预发布）：`4.0.0 r3`，App `5230`、模块 `523`，使用独立新签名且不兼容旧签名 App。
 - App 源码：`ToolboxApp/androidApp/`；模块源码：`module/`；正式包工具：`tools/package_rezhale_v4.py`。
 - Gitee 是主仓库，GitHub 是发布镜像；Release 资产保持一致。
 - `attic/`、`web/` 和旧 Web 界面文档已从当前发行树移除，只保留本地归档或 Git 历史；不要用旧代码构建当前版本。
@@ -14,15 +14,16 @@
 cd ToolboxApp
 ./gradlew :androidApp:assembleRelease --offline
 cd ..
-python3 tools/package_rezhale_v4.py --version 4.0.0 --code 522 \
+python3 tools/package_rezhale_v4.py --version '4.0.0 r3' --code 523 \
   --apk ToolboxApp/androidApp/build/outputs/apk/release/androidApp-release.apk \
-  --out dist/热炸了工具箱_v4.0.0_正式包.zip
+  --out 'dist/热炸了工具箱_v4.0.0_r3_测试包.zip'
 ```
 
 - 正式版使用 `X.Y.Z`；测试版使用 `<正式版号> rN`，如 `4.0.0 r1`、`4.0.0 r2`，版本码单调递增。
+- 发包前必须核对版本码确实大于所有已发布版本：`app.prop` 的 `versionCode` 与 `module/module.prop` 的 `versionCode` 都要比历史上最大者更大。已发布标签 `v4.0.1`（提交 c88a0e6，App `4.0.1 / 5210`、模块 `4.0.1 / 521`）的版本码低于 `v4.0.0` 正式版（App `5220`、模块 `522`），已安装正式版的手机无法覆盖安装该包；该标签保持原样不重打，后续版本号必须越过 5220 / 522。
 - 测试 Release 保持预发布；正式 Release 才取消预发布。
 - 发布前核对 App/模块版本、签名证书、模块包 CRC、APK 身份和 UI 资源闭包。
-- 仓库默认签名登记与部分正式包原签名可能不同；发包前必须重新核对目标手机的证书，不能凭默认构建冒充原签名包。
+- APK 签名密钥通过 `REZHALE_RELEASE_KEYSTORE`、`REZHALE_RELEASE_STORE_PASSWORD`、`REZHALE_RELEASE_KEY_ALIAS`、`REZHALE_RELEASE_KEY_PASSWORD` 环境变量提供，私钥和口令不写入任何仓库。Gradle 默认拒绝 debug 签名的 Release 构建。打包脚本必须对照 `state/release.json` 当前发布版本的 `certificate_sha256` 拒绝证书不匹配的 APK。
 - 不把 `dist/`、构建缓存、历史发行包或第三方参考源码提交到仓库。
 
 ## 安全与设备边界

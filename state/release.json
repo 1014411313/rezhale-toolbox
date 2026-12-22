@@ -3,8 +3,28 @@
   "note": "版本历史。fixed_in 落在哪个版本，就登记在该版本下；未发布的版本统一标「未发布」。 旧版本历史已归档到 state/release-archive-20261221.json.gz；活动文件只保留最近版本。",
   "history": [
     {
+      "version": "4.0.0 r3（模块523，App 5230，测试版）",
+      "date": "2026-12-23",
+      "certificate_sha256": "a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6",
+      "changes": [
+        {
+          "id": "4.0.0-r3-signing-and-charge-fix",
+          "title": "建立新发布签名身份并修复 K5 充电节点冲突",
+          "status": "已发布测试版（预发布），新签名不兼容旧签名 App"
+        },
+        {
+          "id": "4.0.0-r3-uninstall",
+          "title": "一键卸载、签名冲突迁移、恢复失败保护、音量键确认与卸载/刷入阶段进度",
+          "status": "已发布测试版（预发布），真机验证待进行"
+        }
+      ],
+      "sha256": "9d76f55c76b456f0a90d454ff502650bab8cc1ddb278fb30f9a9b82c71096d43",
+      "release_assets_note": "2026-12-23 双端预发布（tag v4.0.0-r3），附件 rezhale_toolbox_v4.0.0_r3.zip，SHA-256 9d76f55c76b456f0a90d454ff502650bab8cc1ddb278fb30f9a9b82c71096d43；APK 新签名证书指纹 a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6。新证书不能覆盖安装旧证书 App，模块安装器仅在明确签名冲突时普通卸载旧控制台 APP（旧 App 数据会清除）并重试。未做真机验证。"
+    },
+    {
       "version": "4.0.0（模块522，App 5220，正式版）",
       "date": "2026-12-21",
+      "certificate_sha256": "b241a595f7eea495aa13ea2ed31abec68c6cb7df8a1a53a5b2e6eaf7a9d3c07e",
       "changes": [
         {
           "id": "4.0.0-formal-1",

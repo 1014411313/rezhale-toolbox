@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""仅从根 module/ 和指定的已签名 release APK 组装 4.0.0 正式版模块。"""
+"""仅从根 module/ 和与当前正式发布签名一致的 release APK 组装正式版模块。"""
 
 import argparse
 import hashlib
@@ -22,9 +22,9 @@ SOURCE = ROOT / "module"
 APP_ASSETS = ROOT / "ToolboxApp/androidApp/src/main/assets"
 APK_ENTRY = "热炸了工具箱.apk"
 PACKAGE = "com.rezhale.toolbox"
-VERSION = "4.0.0"
-MODULE_CODE = "522"
-APK_CODE = "5220"
+VERSION = "4.0.0 r3"
+MODULE_CODE = "523"
+APK_CODE = "5230"
 PRODUCT = {
     "id": "rezhaletoolbox",
     "name": "热炸了工具箱",
@@ -174,14 +174,19 @@ def signature_digest(raw):
     return value
 
 
-def registered_certificate():
-    path = ROOT / "state/workspace.json"
+def release_certificate():
+    path = ROOT / "state/release.json"
     check_path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        value = data["android_signing"]["certificate_sha256"]
+        version_prefix = f"{VERSION}（模块{MODULE_CODE}，App {APK_CODE}，"
+        versions = [item for item in data["history"]
+                    if isinstance(item, dict)
+                    and item.get("version", "").startswith(version_prefix)]
+        require(len(versions) == 1, "state/release.json 未提供唯一当前发布签名基线")
+        value = versions[0]["certificate_sha256"]
     except (KeyError, TypeError, json.JSONDecodeError) as error:
-        raise PackageError("state/workspace.json 缺少有效的 android_signing.certificate_sha256") from error
+        raise PackageError("state/release.json 缺少有效的发布版本 certificate_sha256") from error
     return signature_digest(value)
 
 
@@ -225,7 +230,8 @@ def verify_apk_identity(apk, certificate):
                          output, re.MULTILINE)
     require(signers == ["1"] and len(digests) == 1 and bool(schemes),
             "apksigner 输出格式不明确，或 APK 不是单签名有效包，拒绝打包")
-    require(signature_digest(digests[0]) == certificate, "APK 签名证书与仓库登记 SHA-256 不一致")
+    require(signature_digest(digests[0]) == certificate,
+            "APK 签名证书与当前发布基线 SHA-256 不一致，拒绝生成可能无法覆盖安装的模块包")
 
 
 def zip_entries(archive):
@@ -392,11 +398,15 @@ def verify_apk_assets(apk, assets):
 def verify_install_references(stage, excluded_apks):
     customize = (stage / "customize.sh").read_text(encoding="utf-8")
     require(APK_ENTRY in customize, f"模块安装脚本未引用固定 APK 路径 {APK_ENTRY}")
-    for name, variable in (("customize.sh", "APP_PKG"), ("action.sh", "PKG")):
-        text = (stage / name).read_text(encoding="utf-8")
-        values = re.findall(rf'''^\s*{variable}\s*=\s*["']?([A-Za-z0-9_.]+)["']?\s*(?:#.*)?$''',
-                            text, re.MULTILINE)
-        require(values == [PACKAGE], f"{name} 的 {variable} 必须唯一且匹配 APK 包名 {PACKAGE}")
+    customize_values = re.findall(
+        r'''^\s*APP_PKG\s*=\s*["']?([A-Za-z0-9_.]+)["']?\s*(?:#.*)?$''',
+        customize, re.MULTILINE)
+    require(customize_values == [PACKAGE],
+            f"customize.sh 的 APP_PKG 必须唯一且匹配 APK 包名 {PACKAGE}")
+    action = (stage / "action.sh").read_text(encoding="utf-8")
+    require('UNINSTALL_SCRIPT=' in action and 'sh "$UNINSTALL_SCRIPT"' in action
+            and 'REMOVE_DIR=' in action and '"$REMOVE_DIR/remove"' in action,
+            "action.sh 必须调用受限的卸载脚本并标记 Root 管理器移除模块")
     for path in stage.rglob("*.sh"):
         text = path.read_text(encoding="utf-8")
         for old in excluded_apks:
@@ -498,7 +508,7 @@ def main():
     require(not out.resolve().is_relative_to(SOURCE.resolve())
             and not out.resolve().is_relative_to(APP_ASSETS.resolve()), "输出不能位于输入源码树内")
     source_hash = sha256(apk)
-    certificate = registered_certificate()
+    certificate = release_certificate()
     assets = source_assets()
     out.parent.mkdir(parents=True, exist_ok=True)
     check_path(out.parent, directory=True)
@@ -519,7 +529,7 @@ def main():
                 "打包期间 module/ 源文件内容发生变化")
         require(sha256(apk) == source_hash, "打包期间输入 APK 发生变化")
         require(source_assets() == assets, "打包期间 Android assets 源文件发生变化")
-        require(registered_certificate() == certificate, "打包期间签名登记发生变化")
+        require(release_certificate() == certificate, "打包期间正式版签名基线发生变化")
         digest, size = sha256(temporary_zip), temporary_zip.stat().st_size
         try:
             os.link(temporary_zip, out)
@@ -533,7 +543,7 @@ def main():
     print(f"files={len(expected)}")
     print(f"apk_sha256={source_hash}")
     print(f"apk_identity={PACKAGE}/{VERSION}/{APK_CODE}")
-    print(f"certificate_sha256={certificate}")
+    print(f"release_certificate_sha256={certificate}")
     print(f"ui_files={len(UI_FILES)}")
 
 

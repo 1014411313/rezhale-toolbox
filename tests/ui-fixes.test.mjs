@@ -50,6 +50,7 @@ async function save(patch) { savedPower=patch;Object.assign(settings,patch);retu
 function closeSheet() { closeCount++; }
 ${source}
 Object.assign(settings,{power_on:true,power_mode:'p90',power_custom_w:77});
+nativePowerUnsupported=false;mtkModeEnabled=false;
 let state = {}, snapshotAvailable = true;
 const stage = {dataset: {view: 'back'}}, canvas = document.createElement('canvas'), statusNote = document.createElement('p');
 const fallback = document.createElement('p'), $ = () => fallback;
@@ -63,7 +64,7 @@ function reading(label) {
   return value?.textContent.trim();
 }
 async function battery(raw, expected, label, snapshot = {health: null, remaining: null, full: null, cycles: null}) {
-  reply = raw;
+  reply = raw==null ? raw : raw + (raw.includes('node_ok=') ? '' : '\\nnode_ok=1');
   await refreshBattery();
   for (const [i, name] of ['循环次数', '电池健康度', '充满容量'].entries()) equal(reading(name), expected[i], label + ' ' + name);
   const live = getCellSnapshot();

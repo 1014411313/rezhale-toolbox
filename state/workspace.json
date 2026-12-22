@@ -14,8 +14,8 @@
     }
   },
   "android_signing": {
-    "variant": "debug",
-    "keystore": "~/.android/debug.keystore",
-    "certificate_sha256": "67ad9eb6abecaca135ef1b26845fc554b50b9534dc60a3e58eced4b0bff720c1"
+    "variant": "release",
+    "keystore": "~/.aicode/keys/rezhale-toolbox-release-20261222.p12",
+    "certificate_sha256": "a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6"
   }
 }

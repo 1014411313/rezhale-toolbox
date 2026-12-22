@@ -1,12 +1,12 @@
 {
-  "version": "4.0.0",
-  "versionCode": 522,
-  "apkVersionCode": 5220,
-  "date": "2026-12-21",
+  "version": "4.0.0 r3",
+  "versionCode": 523,
+  "apkVersionCode": 5230,
+  "date": "2026-12-23",
   "url": "",
-  "notes": "热炸了工具箱 4.0.0 正式版：包含返回键修复、欢迎页气泡连续性修复、界面材质与状态栏/安全区修复，以及 DTBO 识别扩展和公版 PPS 集成。真机功耗与分区效果仍需按机型确认。",
-  "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
-  "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.0/rezhale_toolbox_v4.0.0.zip",
-  "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.0",
-  "release_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/tag/v4.0.0"
+  "notes": "4.0.0 r3 测试版（预发布）：全新发布签名，旧签名控制台 APP 会在模块安装时因签名冲突被卸载（旧 App 数据清除）；修复 K5 充电节点冲突；新增执行按钮一键卸载、恢复失败保护、音量键确认和卸载/刷入阶段进度；无原厂温控备份时音量键选择继续或取消；保留 DTBO 覆盖前备份与写入校验。真机效果待验证。",
+  "download": "https://github.com/1014411313/rezhale-toolbox/releases/download/v4.0.0-r3/rezhale_toolbox_v4.0.0_r3.zip",
+  "download_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/download/v4.0.0-r3/rezhale_toolbox_v4.0.0_r3.zip",
+  "release": "https://github.com/1014411313/rezhale-toolbox/releases/tag/v4.0.0-r3",
+  "release_gitee": "https://gitee.com/xiaomirezhale/rezhale-toolbox/releases/tag/v4.0.0-r3"
 }

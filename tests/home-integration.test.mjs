@@ -13,11 +13,11 @@ const uiHtml = await readFile(new URL('../module/assets/ui/index.html', import.m
 const PROFILE_RISK_TEXT = uiHtml.match(/const PROFILE_RISK_TEXT\s*=\s*'([^']+)'/)?.[1];
 assert(PROFILE_RISK_TEXT, '从正式父页读取非空档案风险确认原文');
 const fixtureViewRequests = [];
-const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0';
+const moduleId = 'rezhaletoolbox', packageName = 'com.rezhale.toolbox', version = '4.0.0 r3';
 const moddir = '/data/adb/modules/' + moduleId;
 const diagArchive = moduleId + '_diag_fixture.tar.gz';
 const diagPathPrefix = '/sdcard/Download/' + moduleId + '_diag_';
-const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=522\n`;
+const moduleProp = `id=${moduleId}\nname=热炸了工具箱\nversion=${version}\nversionCode=523\n`;
 assert(uiHtml.includes(`const MODDIR='${moddir}'`), '正式父页使用独立模块目录');
 assert(uiHtml.includes(packageName), '正式父页 Root 授权提示指向新 Android 包名');
 const initialSettings = {
@@ -368,7 +368,7 @@ const injection = `(() => {
   let failNextBatteryCommand=false;
   let profileMarkerFail=false, profileWriteFail=false;
   let diagStarted=false, diagOut='', diagCode='';
-  let uninstallOut='';
+  let uninstallOut='',uninstallResult='';
   const externalLaunches=[];
   const profileDefault='poll_interval=3\\nfg_scan_interval=10\\nrestart_cooldown=6\\nenable_guard=1\\ntemp_guard=600\\nlock_conf=1\\ncharge_node=\\n';
   files.set('/data/adb/modules/rezhaletoolbox/assets/profiles/default.conf',profileDefault);
@@ -383,7 +383,7 @@ const injection = `(() => {
     }
     if(command.includes('/scripts/battery/battery_status.sh')){
       const b=batteryFixture,dev=nativeUnsupported?'unsupported':b.dev_code;
-      const fields=['power_w=8.4','direct_control=1','dev_code='+dev,'dev_name='+b.dev_name,'unlock='+b.unlock,'cloud_guard='+b.cloud,'fv_guard='+b.fv,'pss_disable='+b.pss,'freepps='+b.freepps,'cycle='+b.cycle,'cycle_fake='+b.cycle_fake,'health=Good','charge_full_mah=5000','charge_design_mah=5200','freepps_runtime=unavailable'];
+      const fields=['power_w=8.4','direct_control=1','node_ok='+(nativeUnsupported?'0':'1'),'dev_code='+dev,'dev_name='+b.dev_name,'unlock='+b.unlock,'cloud_guard='+b.cloud,'fv_guard='+b.fv,'pss_disable='+b.pss,'freepps='+b.freepps,'cycle='+b.cycle,'cycle_fake='+b.cycle_fake,'health=Good','charge_full_mah=5000','charge_design_mah=5200','freepps_runtime=unavailable'];
       if(b.cycle_real!=null&&command.includes('cycle_real='))fields.push('cycle_real='+b.cycle_real);
       return fields.join('\\n')+'\\n';
     }
@@ -445,11 +445,13 @@ const injection = `(() => {
     if(command.includes('rezhaletoolbox_diag.code')&&command.startsWith('cat '))return diagCode;
     if(command.includes('rezhaletoolbox_diag.out')&&command.includes('__RUN__'))return diagStarted?'__RUN__':'';
     if(command.includes('diagnose.sh')&&!command.includes('diagnose_start.sh')){taskEvents.push({kind:'diagnose-direct',command});return '';}
-    if(command.includes("nohup sh '")&&command.includes('/uninstall.sh')){
+    if(command.includes("nohup sh '")&&command.includes('/action.sh')){
       taskEvents.push({kind:'uninstall-start',command});
-      uninstallOut=moduleUninstallOutcome==='failure'?'卸载开始\\n流程失败\\n':'卸载开始\\n===== 卸载完成，重启后全部生效 =====\\n';
+      uninstallOut=moduleUninstallOutcome==='failure'?'卸载开始\\n卸载清理失败\\n':'卸载开始\\n===== 卸载完成，Root 管理器移除标记已写入 =====\\n';
+      uninstallResult=moduleUninstallOutcome==='failure'?'failure':'success';
       return '';
     }
+    if(command.includes('rezhaletoolbox_uninstall.result')&&command.startsWith('cat '))return uninstallResult;
     if(command.includes('rezhaletoolbox_uninstall.out')&&command.startsWith('cat '))return uninstallOut;
     if(command.includes('am start -a android.intent.action.VIEW')){
       externalLaunches.push(command);
@@ -1843,11 +1845,11 @@ try {
   await clickVisibleControl('卸载模块','F23 重开卸载确认');
   await waitForVisibleLayer('确定卸载','F23 重开二次确认');
   await clickVisibleText('button','确定卸载','F23 确认执行真实卸载脚本');
-  await waitFor(`document.body.innerText.includes('卸载完成')&&document.body.innerText.includes('卸载流程已结束')`,'F23 卸载脚本输出完成标记并反馈页面');
+  await waitFor(`document.body.innerText.includes('卸载完成')&&document.body.innerText.includes('Root 管理器移除标记已写入')`,'F23 收到 action.sh 明确成功状态并反馈页面');
   const uninstallResult=await taskText();
-  assert(uninstallResult.includes('停止核心 → 还原原厂温控 → 卸载配套 APK'),'F23 卸载进度明确真实脚本阶段');
+  assert(uninstallResult.includes('停止核心 → 还原原厂温控 → 卸载 APK 与清理模块残留'),'F23 卸载进度明确真实脚本阶段');
   assert.equal(uninstallResult.includes('流程预览'),false,'F23 不再显示模拟预览描述');
-  assert.equal(await evaluate(`__fixture.taskEvents.some(e=>e.kind==='uninstall-start'&&e.command.includes('/uninstall.sh'))`),true,'F23 调用真实 uninstall.sh');
+  assert.equal(await evaluate(`__fixture.taskEvents.some(e=>e.kind==='uninstall-start'&&e.command.includes('/action.sh'))`),true,'F23 调用真实 uninstall.sh');
   assert.equal(await evaluate(`__fixture.calls.some(c=>c.includes("cat '/data/local/tmp/rezhaletoolbox_uninstall.out'"))`),true,'F23 轮询新命名卸载输出文件');
   await clickVisibleText('button','关闭','F23 关闭卸载结果');
   await waitForAbout('F23 关闭结果后返回关于页');
@@ -1909,18 +1911,18 @@ try {
   assert.equal(await evaluate(`document.getElementById('game_bypass').checked&&!__fixture.settings.game_bypass`), true, 'F13 游戏旁路确认后仅改父详情草稿');
   await clickR2Button('取消','F13 取消旁路规则草稿保持已保存值');
   await waitFor(`document.getElementById('xjSheet').style.display==='none'`,'F13 关闭旁路详情');
-  await evaluate(`__fixture.setNativeUnsupported(true);load()`);
+  await evaluate(`(async()=>{__fixture.setNativeUnsupported(true);await load();await refreshBattery()})()`);
   await waitFor(`document.getElementById('scenePowerEntry').disabled&&document.getElementById('sceneBypassEntry').disabled`, '不支持原生节点时禁用功率与旁路');
   assert.equal(await evaluate(`document.getElementById('nativeSupportNote').style.display`), 'block', '不支持状态有说明');
-  await evaluate(`__fixture.setNativeUnsupported(false);__fixture.setMtk(true);load()`);
+  await evaluate(`(async()=>{__fixture.setNativeUnsupported(false);__fixture.setMtk(true);await load();await refreshBattery()})()`);
   await waitFor(`document.getElementById('scenePowerEntry').disabled&&document.getElementById('sceneBypassEntry').disabled`, 'F11–F13 天玑模式禁用');
   assert.equal(await evaluate(`document.getElementById('sceneBatteryEntry').disabled`),false,'F14–F19 电池管理入口独立可用');
-  await evaluate(`__fixture.setMtk(false);load()`);
+  await evaluate(`(async()=>{__fixture.setMtk(false);await load();await refreshBattery()})()`);
   await waitFor(`!document.getElementById('scenePowerEntry').disabled&&!document.getElementById('sceneChargeEntry').disabled&&!document.getElementById('sceneBypassEntry').disabled`,'F11 独立功率能力场景入口恢复');
   const supportedPowerSettings=await evaluate('__fixture.settings');
   const supportedPowerBridgeBefore=await evaluate('__fixture.stableCalls.length');
   const supportedPowerApplyBefore=await applyCount();
-  await evaluate(`__fixture.setNativeUnsupported(true);load()`);
+  await evaluate(`(async()=>{__fixture.setNativeUnsupported(true);await load();await refreshBattery()})()`);
   await waitFor(`document.getElementById('scenePowerEntry').disabled&&document.getElementById('sceneBypassEntry').disabled&&!document.getElementById('sceneChargeEntry').disabled`,'F11 原生功率能力缺失门控父场景入口');
   const unsupportedPowerBridgeBefore=await evaluate('__fixture.stableCalls.length');
   await clickR1('.tab[data-page=console]');

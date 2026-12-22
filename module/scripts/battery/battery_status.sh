@@ -7,6 +7,11 @@ case "$SELF_DIR" in */scripts/battery) MODDIR="${SELF_DIR%/scripts/battery}" ;; 
 BAT=/sys/class/power_supply/battery
 _nodes=$(direct_current_nodes)
 _node=$(echo "$_nodes" | head -n 1)
+_node_ok=0
+for _candidate in $_nodes; do
+  [ -e "$_candidate" ] || continue
+  [ -w "$_candidate" ] && _node_ok=1
+done
 _v=$(read_voltage_uv)
 _target=$(target_current_ma "$_v")
 _ma_raw=$(cat "$BAT/current_now" 2>/dev/null)
@@ -42,7 +47,7 @@ echo "direct_nodes=$(echo "$_nodes" | tr '\n' ',' | sed 's/,$//')"
 echo "voltage_uv=${_v}"
 echo "target_ma=${_target}"
 echo "current_node=${_node}"
-if [ -n "$_node" ] && [ -w "$_node" ]; then echo "node_ok=1"; else echo "node_ok=0"; fi
+echo "node_ok=$_node_ok"
 echo "battery_current_ma=${_ma}"
 echo "battery_current_abs_ma=${_ma_abs}"
 echo "battery_power_w=${_battery_power_w}"

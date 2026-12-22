@@ -28,6 +28,7 @@ frame_mid
 print " - 热炸了工具箱 4.0.0"
 frame_mid
 print " - 刷入前请确认已备份重要数据"
+print " - 若控制台签名冲突，将普通卸载旧 APP 并删除其应用数据后重装"
 
 PLATFORM=$(getprop ro.board.platform 2>/dev/null)
 [ -z "$PLATFORM" ] && PLATFORM=$(getprop ro.hardware 2>/dev/null)
@@ -85,6 +86,35 @@ else
 fi
 frame_mid
 
+STEP=0
+STAGE="准备刷入"
+stap() {
+    STEP=$((STEP + 1))
+    STAGE="$*"
+    print "[进度 $STEP] $*"
+}
+herrt() {
+    local n=0 mark
+    while kill -0 "$HERT_ROOT" 2>/dev/null; do
+        sleep 2
+        n=$((n + 2))
+        case "$STAGE" in
+            *等待音量键*) continue ;;
+        esac
+        case "$((n / 2 % 4))" in
+            0) mark="|" ;;
+            1) mark="/" ;;
+            2) mark="-" ;;
+            *) mark="\\" ;;
+        esac
+        print "    $mark 正在$STAGE…（已用 ${n}s）"
+    done
+}
+HERT_ROOT="$$"
+herrt &
+HERT_PID=$!
+trap 'kill "$HERT_PID" 2>/dev/null' EXIT
+
 stop_mod_processes() {
     local d pid sig base
     for sig in TERM KILL; do
@@ -102,6 +132,60 @@ stop_mod_processes() {
     done
 }
 
+k5_proc_matches() {
+    local pid="$1" expected="$2" a0 a1 a2
+    [ -r "/proc/$pid/cmdline" ] || return 1
+    a0=$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | sed -n '1p')
+    a1=$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | sed -n '2p')
+    a2=$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | sed -n '3p')
+    [ -n "$a0" ] || return 1
+    [ "$a0" = "$expected" ] && return 0
+    case "$a0" in
+        sh|*/sh|ash|*/ash|bash|*/bash|mksh|*/mksh)
+            [ "$a1" = "$expected" ] && return 0
+            ;;
+        inotifyd|*/inotifyd)
+            [ "$expected" = "/data/adb/modules/HyperOS_XJ/scripts/battery/battery_fv_handler.sh" ] || return 1
+            [ "$a1" = "$expected" ] && [ -n "$a2" ] && return 0
+            ;;
+    esac
+    return 1
+}
+
+stop_legacy_k5() {
+    local old=/data/adb/modules/HyperOS_XJ d pid sig script
+    [ "$old" != "$MODPATH" ] || return 0
+    [ -f "$old/module.prop" ] || return 0
+    grep -q '^id=HyperOS_XJ$' "$old/module.prop" 2>/dev/null || return 0
+    grep -q '^version=K5$' "$old/module.prop" 2>/dev/null || return 0
+    print " - 检测到 K5 原版，停止其充电守护并暂时禁用旧模块"
+    for sig in TERM KILL; do
+        for d in /proc/[0-9]*; do
+            pid=${d#/proc/}
+            [ "$pid" = "$$" ] && continue
+            [ "$pid" = "$PPID" ] && continue
+            for script in \
+                "$old/scripts/thermal_core.sh" \
+                "$old/service.sh" \
+                "$old/scripts/charge_power.sh" \
+                "$old/scripts/battery/battery_charge.sh" \
+                "$old/scripts/battery/battery_watchdog.sh" \
+                "$old/scripts/battery/battery_apl.sh" \
+                "$old/scripts/battery/battery_cloud.sh" \
+                "$old/scripts/battery/battery_cycle.sh" \
+                "$old/scripts/battery/battery_fv.sh" \
+                "$old/scripts/battery/battery_fv_handler.sh" \
+                "$old/scripts/battery/battery_freepps.sh" \
+                "$old/bin/freepps"; do
+                k5_proc_matches "$pid" "$script" && kill -"$sig" "$pid" 2>/dev/null
+            done
+        done
+        sleep 1
+    done
+    touch "$old/disable" 2>/dev/null
+}
+
+stap "停止旧模块与核心进程"
 for _cfg in "$MODPATH/config" "/data/adb/modules/${MODPATH##*/}/config"; do
     OLD_PID=$(cat "$_cfg/core.pid" 2>/dev/null)
     _core_match="${_cfg%/config}/scripts/thermal_core.sh"
@@ -110,7 +194,9 @@ for _cfg in "$MODPATH/config" "/data/adb/modules/${MODPATH##*/}/config"; do
     fi
 done
 stop_mod_processes
+stop_legacy_k5
 
+stap "检测机型和 DTBO 支持情况"
 BT_INSTALL="$MODPATH/lib/battery.sh"
 BT_DTBO_CHOICE=skip
 if [ -f "$BT_INSTALL" ]; then
@@ -126,6 +212,7 @@ if [ -f "$BT_INSTALL" ]; then
             print " - 15 秒无操作，默认跳过"
             frame_mid
             BT_KEY_RESULT=skip
+            STAGE="等待音量键选择"
             bt_key_choice 15 "刷入" "跳过"
             [ "$BT_KEY_RESULT" = "up" ] && BT_DTBO_CHOICE=flash
         else
@@ -164,24 +251,71 @@ thermal_dirty() {
     return 1
 }
 
+copy_thermal_backup() {
+    local src="$1" dst="$2" stage expected actual file rel
+    stage="${dst}.tmp.$$"
+    rm -rf "$stage" 2>/dev/null
+    mkdir -p "${stage%/*}" 2>/dev/null || return 1
+    tc_copy_tree "$src" "$stage" || { rm -rf "$stage" 2>/dev/null; return 1; }
+    expected=$(find "$src" -type f ! -name '.done' 2>/dev/null | wc -l)
+    actual=$(find "$stage" -type f ! -name '.done' 2>/dev/null | wc -l)
+    if [ "$expected" -le 0 ] || [ "$actual" -ne "$expected" ]; then
+        rm -rf "$stage" 2>/dev/null
+        return 1
+    fi
+    while IFS= read -r file; do
+        rel=${file#"$src"/}
+        if [ ! -f "$stage/$rel" ] || ! cmp -s "$file" "$stage/$rel"; then
+            rm -rf "$stage" 2>/dev/null
+            return 1
+        fi
+    done <<EOF
+$(find "$src" -type f ! -name '.done' 2>/dev/null)
+EOF
+    rm -rf "$dst" 2>/dev/null
+    mv "$stage" "$dst" 2>/dev/null || { rm -rf "$stage" 2>/dev/null; return 1; }
+    return 0
+}
+
+stap "检查或创建原厂温控备份"
 if [ -n "$THERMAL_PATH" ]; then
     N=$(ls -A "$THERMAL_PATH" 2>/dev/null | wc -l)
     print " - 温控配置目录：$THERMAL_PATH（$N 个文件）"
     if tc_backup_valid "$BK_MOD" || tc_backup_valid "$BK_MIR"; then
         if tc_backup_valid "$BK_MIR" && ! tc_backup_valid "$BK_MOD"; then
-            tc_copy_tree "$BK_MIR" "$BK_MOD"
+            copy_thermal_backup "$BK_MIR" "$BK_MOD" || print " [!] 镜像温控备份同步失败，保留现有有效备份"
         elif tc_backup_valid "$BK_MOD" && ! tc_backup_valid "$BK_MIR"; then
-            tc_copy_tree "$BK_MOD" "$BK_MIR"
+            copy_thermal_backup "$BK_MOD" "$BK_MIR" || print " [!] 镜像温控备份同步失败，保留现有有效备份"
         fi
         print " - 检测到原厂温控备份，跳过备份"
     elif [ "${N:-0}" -gt 0 ] && thermal_dirty; then
         print " [!] 当前温控配置含模块写入内容，已跳过原厂备份"
     elif [ "${N:-0}" -gt 0 ]; then
         rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
-        mkdir -p "$BK_MOD" "$BK_MIR" 2>/dev/null
-        tc_copy_tree "$THERMAL_PATH" "$BK_MOD"
-        printf '%s from=%s files=%s\n' "$(date '+%F %T')" "$THERMAL_PATH" "$N" > "$BK_MOD/.done" 2>/dev/null
-        tc_copy_tree "$BK_MOD" "$BK_MIR"
+        if ! copy_thermal_backup "$THERMAL_PATH" "$BK_MOD"; then
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控配置备份失败，已停止安装"
+        fi
+        printf '%s from=%s files=%s\n' "$(date '+%F %T')" "$THERMAL_PATH" "$N" > "$BK_MOD/.done" 2>/dev/null || {
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控配置备份标记失败，已停止安装"
+        }
+        tc_backup_valid "$BK_MOD" || {
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控配置备份校验失败，已停止安装"
+        }
+        if ! copy_thermal_backup "$BK_MOD" "$BK_MIR"; then
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控镜像备份失败，已停止安装"
+        fi
+        cp -f "$BK_MOD/.done" "$BK_MIR/.done" 2>/dev/null || {
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控镜像备份标记失败，已停止安装"
+        }
+        tc_backup_valid "$BK_MIR" || {
+            rm -rf "$BK_MOD" "$BK_MIR" 2>/dev/null
+            abort "原厂温控镜像备份校验失败，已停止安装"
+        }
         print " [OK] 已备份原厂温控配置"
     else
         print " [!] 温控目录为空，跳过备份"
@@ -190,6 +324,7 @@ else
     print " [!] 未找到温控配置目录，开机后由守护进程自动探测"
 fi
 
+stap "写入默认配置并清理运行态"
 mkdir -p "$MODPATH/config" 2>/dev/null
 if [ "$INSTALL_MODE" = "2" ]; then
     [ -s "$MODPATH/assets/defaults/default_settings.mtk.json" ] && cp -f "$MODPATH/assets/defaults/default_settings.mtk.json" "$MODPATH/config/default_settings.json" 2>/dev/null
@@ -204,11 +339,38 @@ APK="$MODPATH/热炸了工具箱.apk"
 APP_PKG=com.rezhale.toolbox
 APK_INSTALL_REASON=""
 APK_INSTALL_FAILED=0
+APK_OLD_APP_REMOVED=0
+
+is_signature_conflict() {
+    case "$1" in
+        *INSTALL_FAILED_UPDATE_INCOMPATIBLE*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+uninstall_conflicting_app() {
+    local _out _rc
+    _out=$(pm uninstall "$APP_PKG" 2>&1); _rc=$?
+    if [ "$_rc" -eq 0 ]; then
+        APK_OLD_APP_REMOVED=1
+        APK_INSTALL_REASON="已卸载签名冲突的旧控制台 APP（应用数据已清除），正在重试安装"
+        return 0
+    fi
+    APK_INSTALL_REASON="检测到签名冲突，但卸载 $APP_PKG 失败（退出码 $_rc）：${_out:-无错误输出}"
+    return 1
+}
 
 install_apk() {
     local _out _rc
     _out=$(pm install -r -d "$1" 2>&1); _rc=$?
     if [ "$_rc" -eq 0 ]; then APK_INSTALL_REASON=""; return 0; fi
+    if is_signature_conflict "$_out"; then
+        uninstall_conflicting_app || return 1
+        _out=$(pm install -r -d "$1" 2>&1); _rc=$?
+        if [ "$_rc" -eq 0 ]; then APK_INSTALL_REASON=""; return 0; fi
+        APK_INSTALL_REASON="卸载旧签名控制台 APP 后仍安装失败（退出码 $_rc）：${_out:-无错误输出}"
+        return 1
+    fi
     APK_INSTALL_REASON="pm install -r -d 失败（退出码 $_rc）：${_out:-无错误输出}"
     _out=$(pm install -r --user 0 "$1" 2>&1); _rc=$?
     if [ "$_rc" -eq 0 ]; then APK_INSTALL_REASON=""; return 0; fi
@@ -219,6 +381,7 @@ install_apk() {
     return 1
 }
 
+stap "安装控制台 APP"
 if [ -f "$APK" ]; then
     frame_mid
     print " - 正在安装控制台…"
@@ -245,7 +408,11 @@ if [ -f "$APK" ]; then
             frame_mid
             APK_INSTALL_FAILED=1
             print " [!] 控制台自动安装失败：$APK_INSTALL_REASON"
-            print " [!] 未卸载或删除任何应用；重启后可手动安装：$APK"
+            if [ "$APK_OLD_APP_REMOVED" = "1" ]; then
+                print " [!] 旧控制台 APP 及其数据已卸载，新版本安装失败；重启后可手动安装：$APK"
+            else
+                print " [!] 未卸载或删除任何应用；重启后可手动安装：$APK"
+            fi
             ;;
     esac
 else
@@ -254,6 +421,7 @@ else
     print " [!] 未找到 热炸了工具箱.apk，控制台未安装"
 fi
 
+stap "清理运行态残留并保留原值"
 CONFDIR="$MODPATH/config"
 mkdir -p "$CONFDIR" 2>/dev/null
 
@@ -327,6 +495,7 @@ fi
 
 frame_mid
 print " - 电池解容"
+stap "检查 DTBO 当前状态与电池解容配置"
 if [ -f "$BT_INSTALL" ]; then
     bt_install
 else
@@ -340,6 +509,7 @@ if [ "$INSTALL_MODE" = "2" ]; then
 fi
 [ -s "$CONFDIR/current_mode" ] || tc_atomic_write "$CONFDIR/current_mode" "default"
 
+stap "执行刷入自检"
 frame_mid
 print " - 刷入自检"
 FAIL=0
@@ -440,6 +610,7 @@ fi
 
 frame_mid
 
+stap "设置文件权限"
 set_perm_recursive "$MODPATH" 0 0 0755 0644 2>/dev/null
 set_perm "$MODPATH/scripts/thermal_core.sh" 0 0 0755 2>/dev/null
 set_perm "$MODPATH/service.sh" 0 0 0755 2>/dev/null

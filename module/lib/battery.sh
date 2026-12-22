@@ -1014,33 +1014,31 @@ snapshot_control_limit() {
 restore_current_limit() {
   _snap="$MODDIR/state/direct_current_defaults"
   [ -s "$_snap" ] || return 1
-  _ok=0
   while IFS='|' read -r _p _raw; do
     [ -n "$_p" ] || continue
     case "$_raw" in ''|*[!0-9]*) continue ;; esac
-    if [ -e "$_p" ]; then
-      chmod 664 "$_p" 2>/dev/null
-      [ -w "$_p" ] || continue
-      echo "$_raw" > "$_p" 2>>"$BTLOG" && _ok=1
-    fi
+    [ -e "$_p" ] || continue
+    chmod 664 "$_p" 2>/dev/null
+    [ -w "$_p" ] || return 1
+    echo "$_raw" > "$_p" 2>>"$BTLOG" || return 1
+    [ "$(cat "$_p" 2>/dev/null)" = "$_raw" ] || return 1
   done < "$_snap"
-  [ "$_ok" = "1" ]
+  return 0
 }
 
 restore_control_limit() {
   _snap="$MODDIR/state/direct_control_defaults"
   [ -s "$_snap" ] || return 1
-  _ok=0
   while IFS='|' read -r _p _raw; do
     [ -n "$_p" ] || continue
     case "$_raw" in ''|*[!0-9]*) continue ;; esac
-    if [ -e "$_p" ]; then
-      chmod 664 "$_p" 2>/dev/null
-      [ -w "$_p" ] || continue
-      echo "$_raw" > "$_p" 2>>"$BTLOG" && _ok=1
-    fi
+    [ -e "$_p" ] || continue
+    chmod 664 "$_p" 2>/dev/null
+    [ -w "$_p" ] || return 1
+    echo "$_raw" > "$_p" 2>>"$BTLOG" || return 1
+    [ "$(cat "$_p" 2>/dev/null)" = "$_raw" ] || return 1
   done < "$_snap"
-  [ "$_ok" = "1" ]
+  return 0
 }
 
 cloud_line() {
@@ -1560,16 +1558,34 @@ bt_uninstall() {
   for _pat in "$MODDIR/scripts/battery/battery_charge\.sh" "$MODDIR/scripts/battery/battery_watchdog\.sh" "$MODDIR/scripts/battery/battery_apl\.sh" "$MODDIR/scripts/battery/battery_cloud\.sh" "$MODDIR/scripts/battery/battery_fv\.sh" "$MODDIR/scripts/battery/battery_fv_handler\.sh" "$MODDIR/bin/freepps"; do
     xbt_kill "$_pat" "$_pat"
   done
-  restore_current_limit 2>/dev/null
-  restore_control_limit 2>/dev/null
+  if [ -s "$BTSTATE/direct_current_defaults" ] && ! restore_current_limit 2>/dev/null; then
+    log "uninstall: direct current limit restore failed"
+    _bt_uninstall_status=1
+  fi
+  if [ -s "$BTSTATE/direct_control_defaults" ] && ! restore_control_limit 2>/dev/null; then
+    log "uninstall: direct control limit restore failed"
+    _bt_uninstall_status=1
+  fi
   _th_done=0
   for _th in /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove /sys/class/xm_power/charger/charger_thermal/wireless_thermal_remove; do
     [ -e "$_th" ] || continue
     _cur=$(cat "$_th" 2>/dev/null)
-    if [ "$_cur" = "1" ]; then
-      chmod 664 "$_th" 2>/dev/null
-      echo 0 > "$_th" 2>/dev/null && _th_done=1
-    fi
+    case "$_cur" in
+      0) ;;
+      1)
+        chmod 664 "$_th" 2>/dev/null
+        if echo 0 > "$_th" 2>/dev/null && [ "$(cat "$_th" 2>/dev/null)" = "0" ]; then
+          _th_done=1
+        else
+          log "uninstall: thermal node restore failed: $_th"
+          _bt_uninstall_status=1
+        fi
+        ;;
+      *)
+        log "uninstall: thermal node read failed: $_th"
+        _bt_uninstall_status=1
+        ;;
+    esac
   done
   _fvd=$(cat "$BTSTATE/fv_default" 2>/dev/null)
   _fvsrc=$(cat "$BTSTATE/fv_default_src" 2>/dev/null)

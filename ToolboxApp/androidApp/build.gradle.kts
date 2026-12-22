@@ -29,7 +29,17 @@ val registeredKeystorePath: File? = workspaceJson
         keyAt ?: jsonString(raw, "keystore")
     }
     ?.let { path -> File(path.replaceFirst("~", System.getProperty("user.home"))).absoluteFile }
-
+val releaseKeystorePath: File? = System.getenv("REZHALE_RELEASE_KEYSTORE")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { File(it.replaceFirst("~", System.getProperty("user.home"))).absoluteFile }
+val releaseStorePassword = System.getenv("REZHALE_RELEASE_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
+val releaseKeyAlias = System.getenv("REZHALE_RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+val releaseKeyPassword = System.getenv("REZHALE_RELEASE_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+val allowDebugReleaseSigning = System.getenv("REZHALE_ALLOW_DEBUG_RELEASE_SIGNING") == "1"
+require(releaseKeystorePath == null ||
+    (releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null)) {
+    "配置 REZHALE_RELEASE_KEYSTORE 时必须同时配置 store password、key alias 和 key password 环境变量"
+}
 // 版本源：仓库根 app.prop（新应用独立版本线，与旧模块无关）。
 val appProp: Map<String, String> = rootProject.file("../app.prop")
     .takeIf { it.isFile }
@@ -40,6 +50,15 @@ val appProp: Map<String, String> = rootProject.file("../app.prop")
     }
     ?.toMap()
     ?: emptyMap()
+
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any {
+        it.project == project && it.name.contains("Release")
+    }
+    require(!buildsRelease || releaseKeystorePath != null || allowDebugReleaseSigning) {
+        "正式 release 构建必须配置原签名 keystore。仅本地开发可显式设置 REZHALE_ALLOW_DEBUG_RELEASE_SIGNING=1"
+    }
+}
 
 android {
     namespace = "com.hyperos.xj"
@@ -57,10 +76,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.create("registeredRelease") {
-                storeFile = registeredKeystorePath
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
+                storeFile = releaseKeystorePath ?: registeredKeystorePath.takeIf { allowDebugReleaseSigning }
+                storePassword = releaseStorePassword ?: "android".takeIf { allowDebugReleaseSigning }
+                keyAlias = releaseKeyAlias ?: "androiddebugkey".takeIf { allowDebugReleaseSigning }
+                keyPassword = releaseKeyPassword ?: "android".takeIf { allowDebugReleaseSigning }
             }
             isDebuggable = false
             isMinifyEnabled = false

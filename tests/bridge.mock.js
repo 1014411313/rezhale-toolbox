@@ -18,7 +18,9 @@ globalThis.installMockBridge = function (target) {
       const call = {command, options, callbackName: direct ? null : callbackName, name, status: 'silent'};
       calls.push(call);
       if (name === 'timeout') return;
-      const reply = name ? fixtures[name] : [1, '', '未指定模拟结果'];
+      const reply = name ? fixtures[name] : command.includes('/scripts/battery/battery_status.sh')
+        ? [0, 'node_ok=1\ndirect_control=1\ndev_code=fixture', '']
+        : [1, '', '未指定模拟结果'];
       setTimeout(() => {
         if (!direct && (!Object.hasOwn(target, callbackName) || target[callbackName] !== callback)) {
           call.status = 'expired';

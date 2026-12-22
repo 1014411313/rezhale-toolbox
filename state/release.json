@@ -19,7 +19,7 @@
         }
       ],
       "sha256": "9d76f55c76b456f0a90d454ff502650bab8cc1ddb278fb30f9a9b82c71096d43",
-      "release_assets_note": "2026-12-23 双端预发布（tag v4.0.0-r3），附件 rezhale_toolbox_v4.0.0_r3.zip，SHA-256 9d76f55c76b456f0a90d454ff502650bab8cc1ddb278fb30f9a9b82c71096d43；APK 新签名证书指纹 a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6。新证书不能覆盖安装旧证书 App，模块安装器仅在明确签名冲突时普通卸载旧控制台 APP（旧 App 数据会清除）并重试。未做真机验证。"
+      "release_assets_note": "2026-12-23 双端预发布（tag v4.0.0-r3），附件 rezhale_toolbox_v4.0.0_r3.zip，SHA-256 9d76f55c76b456f0a90d454ff502650bab8cc1ddb278fb30f9a9b82c71096d43；APK 新签名证书指纹 a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6。Gitee release id 1497544，GitHub release id 493641050；两端附件实际下载大小 8253895、SHA-256 一致；发行页为预发布。新证书不能覆盖安装旧证书 App，模块安装器仅在明确签名冲突时普通卸载旧控制台 APP（旧 App 数据会清除）并重试。未做真机验证。"
     },
     {
       "version": "4.0.0（模块522，App 5220，正式版）",

@@ -187,7 +187,21 @@ async function run() {
   equal(getCellSnapshot().percent,64,'缺少模块时仍以只读方式读取电量');
   equal(getCellSnapshot().temperature,42.8,'缺少模块时仍以只读方式读取温度');
   equal(getCellSnapshot().voltage,'3.928','缺少模块时仍以只读方式读取电压');
-  equal(getCellSnapshot().current,'0.64','缺少模块时仍以只读方式读取电流');
+  equal(getCellSnapshot().current,'0.64','缺少模块时仍以只读方式读取电流大小');
+  for(const [status,current,expected,label] of [
+    ['Charging',-2730000,'2.73','充电负原值显示电流大小'],
+    ['Charging',2730000,'2.73','充电正原值显示电流大小'],
+    ['Full',-123000,'0.12','满电负原值显示电流大小'],
+    ['Discharging',-643000,'0.64','放电负原值显示电流大小'],
+    ['Discharging',643000,'0.64','放电正原值显示电流大小'],
+    ['Not charging',-500000,'0.50','未充电负原值显示电流大小'],
+    ['Unknown',-2000000,'2.00','未知状态显示电流大小'],
+    ['Discharging',-1000,'0.00','极小电流不显示负零'],
+  ]){
+    hardwareReply={errno:0,stdout:'capacity=64\\ntemp=428\\ncurrent='+current+'\\nvoltage=3928000\\nstatus='+status+'\\n',stderr:''};
+    await refreshStatus();
+    equal(getCellSnapshot().current,expected,label);
+  }
   hardwareReply=null;
 
   const refreshTimer = timers.find(timer => timer.delay === 1000);

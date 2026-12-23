@@ -21,8 +21,8 @@ class PackageSigningTests(unittest.TestCase):
         def command(argv, **kwargs):
             if "aapt2" in str(argv[0]):
                 return SimpleNamespace(stdout=(
-                    "package: name='com.rezhale.toolbox' versionCode='5230' "
-                    "versionName='4.0.0 r3'\n"
+                    "package: name='com.rezhale.toolbox' versionCode='5231' "
+                    "versionName='4.0.0 r4'\n"
                 ))
             return SimpleNamespace(stdout=(
                 "Verifies\n"

@@ -4805,7 +4805,7 @@ done`);
   const v=cellNumber(s.voltage), i=cellNumber(s.current);
   cellReadings={temperature:tc,statusLabel,charging:status==='Charging',bypass:cellFlag(s.bypass),triggered:cellFlag(s.guard),
     percent:validCapacity?capacity:null,
-    voltage:v>0?(v/1e6).toFixed(3):null,current:i==null?null:(i/1e6).toFixed(2),
+    voltage:v>0?(v/1e6).toFixed(3):null,current:i==null?null:(Math.abs(i)/1e6).toFixed(2),
     watts:v>0&&i!=null?Number((Math.abs(v*i)/1e12).toFixed(1)):null};
   const powerReading=document.getElementById('powerRealtimeW');
   if(powerReading)powerReading.textContent=cellReadings.watts==null?'—':cellReadings.watts+' W';

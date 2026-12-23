@@ -22,9 +22,9 @@ SOURCE = ROOT / "module"
 APP_ASSETS = ROOT / "ToolboxApp/androidApp/src/main/assets"
 APK_ENTRY = "热炸了工具箱.apk"
 PACKAGE = "com.rezhale.toolbox"
-VERSION = "4.0.0 r3"
-MODULE_CODE = "523"
-APK_CODE = "5230"
+VERSION = "4.0.0 r4"
+MODULE_CODE = "524"
+APK_CODE = "5231"
 PRODUCT = {
     "id": "rezhaletoolbox",
     "name": "热炸了工具箱",

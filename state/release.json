@@ -3,18 +3,18 @@
   "note": "版本历史。fixed_in 落在哪个版本，就登记在该版本下；未发布的版本统一标「未发布」。 旧版本历史已归档到 state/release-archive-20261221.json.gz；活动文件只保留最近版本。",
   "history": [
     {
-      "version": "4.0.0 r4（模块524，App 5231，测试版，未发布）",
+      "version": "4.0.0 r4（模块524，App 5231，测试版）",
       "date": "2026-12-23",
       "certificate_sha256": "a0123c41084f84318d995d13db17abbd1c8ad77f795edf76a5679257623b90c6",
       "changes": [
         {
           "id": "4.0.0-r4-current-abs",
           "title": "电芯卡片电流只显示大小，不带正负号",
-          "status": "本地测试包，未发布、未真机验证"
+          "status": "已发布测试版（预发布），真机验证待进行"
         }
       ],
       "sha256": "6e02adf802263c2b24d1c50c4e68ea73b9ca4e69f338a833a53e0e0bdebd8237",
-      "release_assets_note": "2026-12-23 本地测试包 dist/热炸了工具箱_v4.0.0_r4_电流显示修正.zip，8253917 字节；尚未发布到 Gitee/GitHub，未真机安装验证。"
+      "release_assets_note": "2026-12-23 双端预发布（tag v4.0.0-r4），附件 rezhale_toolbox_v4.0.0_r4.zip，SHA-256 6e02adf802263c2b24d1c50c4e68ea73b9ca4e69f338a833a53e0e0bdebd8237；APK 证书与新基线一致。提交 84f212dd156ab5550816342d2a669f2515e59ae2；Gitee release id 1500442，GitHub release id 494240895，资产 id 分册 4303365 / 926749751；两端下载均为 8253917 字节、SHA-256 一致；页面显示预发布。可覆盖安装 4.0.0 r3。未做真机验证。"
     },
     {
       "version": "4.0.0 r3（模块523，App 5230，测试版）",
